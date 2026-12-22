@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KalaConnect – Local Artisan & Handicraft Marketplace</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display for cultural heritage elegance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- React 18 & Babel for single-file interactive JSX compilation -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beige: '#F9F5F0',
+            cream: '#FFFDF9',
+            terracotta: '#C85A32',
+            terracottaDark: '#A84623',
+            deepBrown: '#3B281E',
+            olive: '#4A5D4E',
+            oliveLight: '#637A68',
+            sand: '#EAE0D5',
+            ochre: '#D98A3C'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F9F5F0;
+      color: #3B281E;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .heritage-pattern {
+      background-image: radial-gradient(#C85A32 0.75px, transparent 0.75px), radial-gradient(#4A5D4E 0.75px, #F9F5F0 0.75px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F9F5F0; }
+    ::-webkit-scrollbar-thumb { background: #D2C3B3; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C85A32; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // 1. REALISTIC INDIAN SEED DATA (12 MONGODB COLLECTIONS SIMULATION)
+    // =========================================================================
+    const INITIAL_ARTISANS = [
+      {
+        id: 'art_1',
+        userId: 'usr_art_1',
+        name: 'Rameshwar Prajapati',
+        studio: 'Jaipur Blue Pottery Guild',
+        location: 'Jaipur, Rajasthan',
+        specialty: 'Pottery',
+        experienceYears: 28,
+        approved: true,
+        rating: 4.9,
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+        bio: 'Third-generation master craftsman preserving Turko-Persian glazed Blue Pottery using quartz stone powder, powdered glass, and multani mitti without clay.'
+      },
+      {
+        id: 'art_2',
+        userId: 'usr_art_2',
+        name: 'Meenakshi Devi',
+        studio: 'Mithila Kala Kendra',
+        location: 'Madhubani, Bihar',
+        specialty: 'Paintings',
+        experienceYears: 22,
+        approved: true,
+        rating: 4.8,
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
+        bio: 'National award-recognized Madhubani artist painting mythological epics and nature motifs with natural turmeric, indigo, and neem pigments on handmade paper.'
+      },
+      {
+        id: 'art_3',
+        userId: 'usr_art_3',
+        name: 'Abdul Karim Ansari',
+        studio: 'Kashi Handloom Collective',
+        location: 'Varanasi, Uttar Pradesh',
+        specialty: 'Textiles',
+        experienceYears: 34,
+        approved: true,
+        rating: 4.9,
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+        bio: 'Master weaver creating pure Katan silk Banarasi sarees and stoles on traditional pit looms with real zari brocade motifs.'
+      },
+      {
+        id: 'art_4',
+        userId: 'usr_art_4',
+        name: 'Lakshmi Narayanan',
+        studio: 'Channapatna Lacquerware',
+        location: 'Channapatna, Karnataka',
+        specialty: 'Woodcraft',
+        experienceYears: 19,
+        approved: true,
+        rating: 4.7,
+        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+        bio: 'Crafting eco-friendly ivory-wood toys and home decor lacquered with organic vegetable dyes and beeswax.'
+      },
+      {
+        id: 'art_5',
+        userId: 'usr_art_5',
+        name: 'Sunita Soni',
+        studio: 'Bastar Dhokra Tribal Foundry',
+        location: 'Kondagaon, Chhattisgarh',
+        specialty: 'Jewellery',
+        experienceYears: 16,
+        approved: false, // Pending admin approval demo
+        rating: 4.8,
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+        bio: 'Practitioner of the 4,000-year-old lost-wax brass casting technique crafting heirloom tribal neckpieces and figurines.'
+      }
+    ];
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'prod_1',
+        title: 'Royal Cobalt Blue Pottery Vase',
+        category: 'Pottery',
+        price: 1850,
+        artisanId: 'art_1',
+        location: 'Jaipur, Rajasthan',
+        rating: 4.9,
+        reviewsCount: 42,
+        popularity: 98,
+        stock: 12,
+        image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80',
+        description: 'Hand-molded Jaipur Blue Pottery vase adorned with intricate floral arabesques in cobalt blue and turquoise mineral oxides. Fired at low temperatures for a luminous glaze.'
+      },
+      {
+        id: 'prod_2',
+        title: 'Handwoven Banarasi Zari Silk Dupatta',
+        category: 'Textiles',
+        price: 4200,
+        artisanId: 'art_3',
+        location: 'Varanasi, Uttar Pradesh',
+        rating: 5.0,
+        reviewsCount: 64,
+        popularity: 96,
+        stock: 7,
+        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80',
+        description: 'Woven over 14 days on a traditional wooden handloom in Varanasi. Features dense Shikargah gold-zari border and crimson pure mulberry silk body.'
+      },
+      {
+        id: 'prod_3',
+        title: 'Tree of Life Madhubani Canvas Painting',
+        category: 'Paintings',
+        price: 3100,
+        artisanId: 'art_2',
+        location: 'Madhubani, Bihar',
+        rating: 4.8,
+        reviewsCount: 29,
+        popularity: 91,
+        stock: 5,
+        image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=800&q=80',
+        description: 'Authentic Kachni and Bharni style Mithila painting depicting the sacred Tree of Life with peacocks, painted using bamboo nibs and natural earth pigments.'
+      },
+      {
+        id: 'prod_4',
+        title: 'Bastar Dhokra Brass Tribal Choker',
+        category: 'Jewellery',
+        price: 1450,
+        artisanId: 'art_5',
+        location: 'Bastar, Chhattisgarh',
+        rating: 4.7,
+        reviewsCount: 38,
+        popularity: 89,
+        stock: 15,
+        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80',
+        description: 'Handcrafted using ancient lost-wax metal casting by tribal artisans of Bastar. Lightweight antique-finish brass beads strung on hand-braided cotton cord.'
+      },
+      {
+        id: 'prod_5',
+        title: 'Channapatna Lacquered Wooden Spice Box',
+        category: 'Woodcraft',
+        price: 1290,
+        artisanId: 'art_4',
+        location: 'Channapatna, Karnataka',
+        rating: 4.8,
+        reviewsCount: 51,
+        popularity: 93,
+        stock: 20,
+        image: 'https://m.media-amazon.com/images/I/71lX8ugqE5L._AC_UF1000,1000_QL80_.jpg',
+        description: 'Turned from seasoned Hale wood and polished with natural lac and turmeric dye. Includes 7 compartments and a handcrafted wooden spoon.'
+      },
+      {
+        id: 'prod_6',
+        title: 'Hand-Embroidered Kutchi Toran Wall Hanging',
+        category: 'Traditional Decorations',
+        price: 1650,
+        artisanId: 'art_2',
+        location: 'Bhuj, Gujarat',
+        rating: 4.9,
+        reviewsCount: 33,
+        popularity: 87,
+        stock: 9,
+        image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+        description: 'Festive doorway Toran featuring Shisha mirror-work, vibrant Rabari chain-stitch embroidery, and hand-tied cotton tassels.'
+      },
+      {
+        id: 'prod_7',
+        title: 'Terracotta Hand-Painted Temple Diya Set (6 Pcs)',
+        category: 'Pottery',
+        price: 680,
+        artisanId: 'art_1',
+        location: 'Molela, Rajasthan',
+        rating: 4.6,
+        reviewsCount: 75,
+        popularity: 94,
+        stock: 30,
+        image: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80',
+        description: 'Sun-baked and kiln-fired river clay lamps hand-painted with mineral white and ochre motifs for festive illumination.'
+      },
+      {
+        id: 'prod_8',
+        title: 'Hand-Carved Kashmir Walnut Wood Jewelry Box',
+        category: 'Woodcraft',
+        price: 2750,
+        artisanId: 'art_4',
+        location: 'Srinagar, Jammu & Kashmir',
+        rating: 4.9,
+        reviewsCount: 19,
+        popularity: 85,
+        stock: 6,
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+        description: 'Deep-relief Chinar leaf carving on aged Kashmiri walnut wood lined with soft crimson velvet.'
+      }
+    ];
+
+    const INITIAL_DESTINATIONS = [
+      {
+        id: 'dest_1',
+        name: 'Jaipur – The Pink City Craft Trail',
+        state: 'Rajasthan',
+        region: 'North India',
+        bestSeason: 'October – March',
+        image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=80',
+        description: 'A living museum of royal Rajputana architecture, block-printing clusters in Sanganer & Bagru, gem-cutting ateliers, and blue pottery kilns.',
+        attractions: ['Hawa Mahal', 'Amber Fort', 'Sanganer Block Print Village', 'Johari Bazaar'],
+        culture: 'Known for Ghoomar folk dance, Lac bangles, Kathputli puppetry, and royal Dal Baati Churma hospitality.',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaipur+Rajasthan'
+      },
+      {
+        id: 'dest_2',
+        name: 'Varanasi – Ghats & Handloom Heritage',
+        state: 'Uttar Pradesh',
+        region: 'North India',
+        bestSeason: 'November – February',
+        image: 'https://kashiyatra.in/wp-content/uploads/2023/04/ghats-of-varanasi.jpg',
+        description: 'One of the world’s oldest continuously inhabited cities, celebrated for its sacred Ganges ghats, classical Hindustani music, and legendary silk weavers.',
+        attractions: ['Dashashwamedh Ghat', 'Sarnath Stupa', 'Madanpura Weavers Quarter', 'Ramnagar Fort'],
+        culture: 'Evening Ganga Aarti, Banarasi classical thumri recitals, wooden toy making, and traditional street chaat.',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Varanasi+Uttar+Pradesh'
+      },
+      {
+        id: 'dest_3',
+        name: 'Hampi – Stone Chariots & Boulder Ruins',
+        state: 'Karnataka',
+        region: 'South India',
+        bestSeason: 'October – February',
+        image: 'https://images.unsplash.com/photo-1620766182966-c6eb5ed2b788?auto=format&fit=crop&w=900&q=80',
+        description: 'UNESCO World Heritage site featuring the magnificent 14th-century Vijayanagara Empire temples, monolithic sculptures, and banana-fiber craft villages.',
+        attractions: ['Virupaksha Temple', 'Vittala Stone Chariot', 'Matanga Hill', 'Anegundi Craft Village'],
+        culture: 'Yakshagana theatre, Lambani mirror-work embroidery, and coracle river rides across the Tungabhadra.',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hampi+Karnataka'
+      },
+      {
+        id: 'dest_4',
+        name: 'Kutch – White Rann & Living Craft Villages',
+        state: 'Gujarat',
+        region: 'West India',
+        bestSeason: 'November – February',
+        image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=900&q=80',
+        description: 'Surreal white salt desert bordered by mud-mirror Bhunga hamlets where Rogan painting, Ajrakh block printing, and copper bell-making thrive.',
+        attractions: ['Great Rann of Kutch', 'Nirona Rogan Art Village', 'Bhujodi Weavers Hub', 'Dholavira'],
+        culture: 'Rann Utsav folk music nights, Kutchi Dabeli, embroidered textiles, and desert stargazing.',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rann+of+Kutch+Gujarat'
+      }
+    ];
+
+    const INITIAL_HOMESTAYS = [
+      {
+        id: 'home_1',
+        name: 'Sanganer Heritage Haveli & Pottery Courtyard',
+        location: 'Jaipur, Rajasthan',
+        pricePerNight: 2800,
+        rating: 4.9,
+        host: 'Family of Rameshwar Prajapati',
+        image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80',
+        facilities: ['Home-cooked Rajasthani Meals', 'Pottery Wheel Access', 'Courtyard Wi-Fi', 'Terrace View'],
+        description: 'Stay inside a 120-year-old restored sandstone haveli featuring hand-frescoed arches, organic courtyard dining, and morning studio sessions with resident potters.'
+      },
+      {
+        id: 'home_2',
+        name: 'Kashi Ganga View Heritage Homestay',
+        location: 'Assi Ghat, Varanasi',
+        pricePerNight: 2400,
+        rating: 4.8,
+        host: 'Pt. Shivnath Mishra & Family',
+        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+        facilities: ['Ghat Sunrise Balcony', 'Sattvic Breakfast Included', 'Classical Sitar Evenings', 'Airport Pickup'],
+        description: 'Overlooking the serene Assi Ghat, this warm family-run wooden-beamed home offers authentic Banarasi hospitality and guided morning boat walks.'
+      },
+      {
+        id: 'home_3',
+        name: 'Kutchi Mud Bhunga Eco-Retreat',
+        location: 'Hodka Village, Kutch',
+        pricePerNight: 3200,
+        rating: 4.9,
+        host: 'Khamir Artisan Collective',
+        image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80',
+        facilities: ['Traditional Lippan Mud Walls', 'Folk Bonfire Nights', 'Local Bajra Thali', 'Desert Safari'],
+        description: 'Circular hand-sculpted mud cottages adorned with sparkling Lippan Kaam mirror art just 15 minutes from the White Salt Desert.'
+      }
+    ];
+
+    const INITIAL_GUIDES = [
+      {
+        id: 'guide_1',
+        name: 'Vikramaditya Rathore',
+        location: 'Jaipur & Udaipur, Rajasthan',
+        experienceYears: 11,
+        languages: ['English', 'Hindi', 'Rajasthani', 'French'],
+        pricePerDay: 1800,
+        rating: 4.9,
+        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+        packages: ['Old City Artisan Walk (4 Hrs)', 'Amber & Block-Print Full Day Trail', 'Royal Culinary & Bazaar Tour'],
+        bio: 'Ministry of Tourism certified heritage storyteller specializing in Rajput architecture and hidden artisan workshops.'
+      },
+      {
+        id: 'guide_2',
+        name: 'Ananya Chatterjee',
+        location: 'Varanasi, Uttar Pradesh',
+        experienceYears: 8,
+        languages: ['English', 'Hindi', 'Bengali'],
+        pricePerDay: 1500,
+        rating: 4.9,
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
+        packages: ['Dawn Boat & Weaver Cluster Walk', 'Spiritual Ghats & Aarti Immersion', 'Sarnath Buddhist Heritage Tour'],
+        bio: 'Art historian and native Banarasi leading intimate cultural walks through weaver alleys and centuries-old akharas.'
+      },
+      {
+        id: 'guide_3',
+        name: 'Siddharth Gowda',
+        location: 'Hampi & Mysore, Karnataka',
+        experienceYears: 14,
+        languages: ['English', 'Kannada', 'Hindi', 'German'],
+        pricePerDay: 2000,
+        rating: 4.8,
+        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+        packages: ['Vijayanagara Architectural Expedition', 'Anegundi Banana-Fiber Craft & Coracle Tour'],
+        bio: 'Archaeology enthusiast and eco-tourism guide connecting travelers with rural artisans and temple stone-carving traditions.'
+      }
+    ];
+
+    const INITIAL_EXPERIENCES = [
+      {
+        id: 'exp_1',
+        title: 'Hands-on Jaipur Blue Pottery & Wheel Workshop',
+        category: 'Traditional Art Workshop',
+        location: 'Sanganer, Jaipur',
+        duration: '3 Hours',
+        price: 1200,
+        date: 'Daily • 10:00 AM & 3:00 PM',
+        image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=800&q=80',
+        description: 'Shape, paint, and glaze your own ceramic tile under the guidance of Master Artisan Rameshwar Prajapati. Take home your fired creation!'
+      },
+      {
+        id: 'exp_2',
+        title: 'Banarasi Handloom Weaving & Silk Dyeing Walk',
+        category: 'Handicraft-Making Experience',
+        location: 'Madanpura, Varanasi',
+        duration: '2.5 Hours',
+        price: 950,
+        date: 'Tue, Thu, Sat • 9:30 AM',
+        image: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80',
+        description: 'Step inside family-run pit-loom studios, watch Jacquard punch-cards in action, and try throwing a wooden shuttle on a real silk loom.'
+      },
+      {
+        id: 'exp_3',
+        title: 'Rann Utsav Folk Music & Kutchi Thali Feast',
+        category: 'Local Festival & Food Experience',
+        location: 'Dhordo, Kutch',
+        duration: '4 Hours',
+        price: 1600,
+        date: 'Every Fri & Sat Evening',
+        image: 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=800&q=80',
+        description: 'Experience live Sindhi Sarangi and Jodiya Pava folk performances under the starlit desert sky paired with an organic 12-dish Kutchi feast.'
+      },
+      {
+        id: 'exp_4',
+        title: 'Madhubani Natural Pigment Painting Immersion',
+        category: 'Village & Heritage Tour',
+        location: 'Jitwarpur Village, Madhubani',
+        duration: '4 Hours',
+        price: 1100,
+        date: 'Mon, Wed, Fri • 11:00 AM',
+        image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=800&q=80',
+        description: 'Walk through murals painted on village mud walls and learn to extract vibrant pigments from marigold, indigo, and rice paste.'
+      }
+    ];
+
+    const INITIAL_REVIEWS = [
+      {
+        id: 'rev_1',
+        userName: 'Priya Sharma',
+        city: 'Bengaluru',
+        rating: 5,
+        item: 'Royal Cobalt Blue Pottery Vase',
+        comment: 'The craftsmanship is extraordinary! Knowing it came directly from Rameshwar ji’s family kiln in Jaipur makes it the centerpiece of our living room.'
+      },
+      {
+        id: 'rev_2',
+        userName: 'David & Claire Mitchell',
+        city: 'London, UK',
+        rating: 5,
+        item: 'Sanganer Heritage Haveli & Pottery Workshop',
+        comment: 'KalaConnect transformed our India trip. Instead of generic tourist traps, we spent two days living with artisans and learning block printing.'
+      },
+      {
+        id: 'rev_3',
+        userName: 'Arjun Deshmukh',
+        city: 'Pune',
+        rating: 5,
+        item: 'Handwoven Banarasi Zari Silk Dupatta',
+        comment: 'Authentic pure silk with unmatched zari detailing. Fast delivery and transparent artisan story card included inside the box.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. COMPLETE MERN STACK SOURCE CODE REPOSITORY (FOR STUDENT EVALUATION)
+    // =========================================================================
+    const MERN_CODE_DOCS = {
+      structure: `# KalaConnect – Complete MERN Stack Project Structure
+
+KalaConnect/
+├── backend/
+│   ├── config/
+│   │   └── db.js                   # MongoDB Atlas / Local connection via Mongoose
+│   ├── controllers/
+│   │   ├── authController.js       # JWT Register, Login, Role RBAC, Forgot Password
+│   │   ├── productController.js    # CRUD, Search, Category Filter & Sorting
+│   │   ├── artisanController.js    # Artisan Profile & Admin Approval Workflow
+│   │   ├── tourismController.js    # Destinations, Homestays, Tour Guides, Experiences
+│   │   ├── orderController.js      # Cart Checkout, Order History & Status
+│   │   └── bookingController.js    # Homestay, Guide & Experience Bookings
+│   ├── middleware/
+│   │   ├── authMiddleware.js       # protect() JWT verification & authorize(...roles)
+│   │   └── uploadMiddleware.js     # Multer file validation (JPEG/PNG/WEBP, max 5MB)
+│   ├── models/                     # All 12 MongoDB Mongoose Schemas
+│   │   ├── User.js
+│   │   ├── Artisan.js
+│   │   ├── Product.js
+│   │   ├── Category.js
+│   │   ├── Order.js
+│   │   ├── Cart.js
+│   │   ├── Destination.js
+│   │   ├── Homestay.js
+│   │   ├── TourGuide.js
+│   │   ├── Booking.js
+│   │   ├── CulturalExperience.js
+│   │   └── Review.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── productRoutes.js
+│   │   ├── artisanRoutes.js
+│   │   ├── tourismRoutes.js
+│   │   ├── orderRoutes.js
+│   │   └── adminRoutes.js
+│   ├── utils/
+│   │   └── seeder.js               # Realistic Indian Handicraft & Tourism Sample Data
+│   ├── .env                        # PORT, MONGO_URI, JWT_SECRET
+│   ├── package.json
+│   └── server.js                   # Express App Entry Point & Error Handler
+│
+└── frontend/
+    ├── public/
+    ├── src/
+    │   ├── context/
+    │   │   ├── AuthContext.jsx     # User Session, Role State & Protected Routes
+    │   │   └── CartContext.jsx     # Persistent Shopping Cart & Wishlist
+    │   ├── components/
+    │   │   ├── Navbar.jsx
+    │   │   ├── Footer.jsx
+    │   │   ├── ProductCard.jsx
+    │   │   └── BookingModal.jsx
+    │   ├── pages/
+    │   │   ├── Home.jsx
+    │   │   ├── Marketplace.jsx
+    │   │   ├── ProductDetail.jsx
+    │   │   ├── ArtisanDashboard.jsx
+    │   │   ├── Destinations.jsx
+    │   │   ├── Homestays.jsx
+    │   │   ├── TourGuides.jsx
+    │   │   ├── CulturalExperiences.jsx
+    │   │   ├── CartAndOrders.jsx
+    │   │   ├── AuthPages.jsx
+    │   │   └── AdminDashboard.jsx
+    │   ├── services/
+    │   │   └── api.js              # Axios instance with Bearer JWT interceptor
+    │   ├── App.jsx
+    │   └── main.jsx
+    └── package.json`,
+
+      models: `// backend/models/AllModels.js (Consolidated Reference of all 12 MongoDB Schemas)
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+// 1. USERS COLLECTION
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true },
+  password: { type: String, required: true, minlength: 6 },
+  role: { type: String, enum: ['customer', 'artisan', 'admin'], default: 'customer' },
+  phone: String,
+  city: String,
+  wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }]
+}, { timestamps: true });
+
+userSchema.pre('save', async function(next) {
+  if (!this.isModified('password')) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+
+// 2. ARTISANS COLLECTION
+const artisanSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  studioName: { type: String, required: true },
+  location: { type: String, required: true },
+  craftSpecialty: { type: String, required: true },
+  biography: { type: String, required: true },
+  experienceYears: Number,
+  avatar: String,
+  isApproved: { type: Boolean, default: false }
+}, { timestamps: true });
+
+// 3. CATEGORIES COLLECTION
+const categorySchema = new mongoose.Schema({
+  name: { type: String, required: true, unique: true },
+  slug: { type: String, required: true, unique: true },
+  description: String,
+  icon: String
+});
+
+// 4. PRODUCTS COLLECTION
+const productSchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true },
+  description: { type: String, required: true },
+  price: { type: Number, required: true, min: 0 },
+  category: { type: String, required: true },
+  artisan: { type: mongoose.Schema.Types.ObjectId, ref: 'Artisan', required: true },
+  images: [String],
+  stock: { type: Number, default: 10 },
+  rating: { type: Number, default: 4.5 },
+  numReviews: { type: Number, default: 0 }
+}, { timestamps: true });
+
+// 5. CART COLLECTION
+const cartSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+  items: [{
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    quantity: { type: Number, default: 1, min: 1 }
+  }]
+}, { timestamps: true });
+
+// 6. ORDERS COLLECTION
+const orderSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  orderItems: [{
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+    title: String,
+    price: Number,
+    quantity: Number,
+    artisan: { type: mongoose.Schema.Types.ObjectId, ref: 'Artisan' }
+  }],
+  shippingAddress: { address: String, city: String, pincode: String },
+  totalAmount: { type: Number, required: true },
+  paymentMethod: { type: String, default: 'Demo UPI / Card' },
+  status: { type: String, enum: ['Processing', 'Shipped', 'Delivered', 'Cancelled'], default: 'Processing' }
+}, { timestamps: true });
+
+// 7. DESTINATIONS COLLECTION
+const destinationSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  state: { type: String, required: true },
+  description: String,
+  attractions: [String],
+  localCulture: String,
+  mapLink: String,
+  image: String
+});
+
+// 8. HOMESTAYS COLLECTION
+const homestaySchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  location: { type: String, required: true },
+  description: String,
+  facilities: [String],
+  pricePerNight: { type: Number, required: true },
+  hostName: String,
+  image: String
+});
+
+// 9. TOUR GUIDES COLLECTION
+const tourGuideSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  location: { type: String, required: true },
+  languages: [String],
+  experienceYears: Number,
+  packages: [{ title: String, duration: String, price: Number }],
+  pricePerDay: Number,
+  avatar: String
+});
+
+// 10. CULTURAL EXPERIENCES COLLECTION
+const culturalExperienceSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  category: String,
+  location: String,
+  schedule: String,
+  price: Number,
+  description: String,
+  image: String
+});
+
+// 11. BOOKINGS COLLECTION (Unified for Homestays, Guides & Experiences)
+const bookingSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  bookingType: { type: String, enum: ['Homestay', 'TourGuide', 'Experience'], required: true },
+  referenceId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  itemName: String,
+  checkInDate: Date,
+  checkOutDate: Date,
+  guests: { type: Number, default: 1 },
+  totalPrice: Number,
+  status: { type: String, enum: ['Pending', 'Confirmed', 'Completed', 'Cancelled'], default: 'Confirmed' }
+}, { timestamps: true });
+
+// 12. REVIEWS COLLECTION
+const reviewSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  targetType: { type: String, enum: ['Product', 'Homestay', 'TourGuide', 'Experience'] },
+  targetId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  rating: { type: Number, min: 1, max: 5, required: true },
+  comment: { type: String, required: true }
+}, { timestamps: true });`,
+
+      backend: `// backend/server.js & backend/middleware/authMiddleware.js
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use('/uploads', express.static('uploads'));
+
+// MongoDB Connection
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/kalaconnect')
+  .then(() => console.log('✅ MongoDB Connected: KalaConnect Database'))
+  .catch(err => console.error('❌ DB Error:', err));
+
+// JWT Authentication & Role-Based Access Control Middleware
+const protect = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Not authorized, token missing' });
+  }
+  try {
+    const token = authHeader.split(' ')[1];
+    req.user = jwt.verify(token, process.env.JWT_SECRET || 'kalaconnect_secret_key');
+    next();
+  } catch (error) {
+    res.status(401).json({ message: 'Invalid or expired token' });
+  }
+};
+
+const authorize = (...roles) => (req, res, next) => {
+  if (!roles.includes(req.user.role)) {
+    return res.status(403).json({ message: \`Role (\${req.user.role}) is not permitted\` });
+  }
+  next();
+};
+
+// REST API Endpoints Overview
+app.get('/api/health', (req, res) => res.json({ status: 'KalaConnect API Operational' }));
+// app.use('/api/auth', require('./routes/authRoutes'));         // POST /register, /login, /forgot-password
+// app.use('/api/products', require('./routes/productRoutes'));  // GET /, GET /:id, POST / (Artisan), PUT /:id, DELETE /:id
+// app.use('/api/artisans', require('./routes/artisanRoutes'));  // GET /, POST /register, PUT /:id/approve (Admin)
+// app.use('/api/tourism', require('./routes/tourismRoutes'));   // GET /destinations, /homestays, /guides, /experiences
+// app.use('/api/orders', require('./routes/orderRoutes'));      // POST /checkout, GET /my-orders
+// app.use('/api/bookings', require('./routes/bookingRoutes'));  // POST /, GET /my-bookings, PUT /:id/status
+
+// Centralized Error Middleware
+app.use((err, req, res, next) => {
+  res.status(err.statusCode || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error'
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(\`🚀 Server running on http://localhost:\${PORT}\`));`,
+
+      readme: `# KalaConnect – Installation, Testing & Deployment Guide
+
+## 1. Local Installation & Setup
+1. **Prerequisites**: Install Node.js (v18+), MongoDB Community Server (or MongoDB Atlas URI), and Git.
+2. **Clone Repository**:
+   \`\`\`bash
+   git clone https://github.com/your-username/kalaconnect-mern.git
+   cd kalaconnect-mern
+   \`\`\`
+3. **Backend Setup**:
+   \`\`\`bash
+   cd backend
+   npm install express mongoose cors dotenv bcryptjs jsonwebtoken multer
+   # Create .env file with:
+   # PORT=5000
+   # MONGO_URI=mongodb://127.0.0.1:27017/kalaconnect
+   # JWT_SECRET=your_super_secret_jwt_key
+   node utils/seeder.js   # Seeds Indian handicrafts, artisans, destinations & homestays
+   npm run dev
+   \`\`\`
+4. **Frontend Setup**:
+   \`\`\`bash
+   cd ../frontend
+   npm install axios react-router-dom lucide-react
+   npm run dev
+   \`\`\`
+
+## 2. Evaluation & Testing Checklist (For Viva / Lab Review)
+- **Authentication & RBAC**: Register as Customer, Artisan, or Admin; verify JWT storage and protected routes.
+- **Marketplace CRUD**: Log in as Artisan -> Add new handicraft -> Verify it appears in Marketplace -> Edit/Delete product.
+- **E-Commerce Flow**: Filter by Pottery/Textiles, sort by INR price, add to cart, adjust quantity, complete Demo Checkout, inspect Order History.
+- **Tourism & Booking**: Select check-in/out dates on a Homestay or Tour Guide package -> Submit booking -> Track status in My Bookings.
+- **Admin Governance**: Log in as Admin -> Approve pending Artisan ("Sunita Soni") -> View platform revenue & booking analytics.
+
+## 3. Cloud Deployment
+- **Database**: Create free M0 cluster on **MongoDB Atlas** and copy connection string.
+- **Backend**: Deploy \`/backend\` to **Render** or **Railway** with environment variables.
+- **Frontend**: Deploy \`/frontend\` to **Vercel** or **Netlify** pointing \`VITE_API_URL\` to your Render backend URL.`
+    };
+
+    // =========================================================================
+    // 3. MAIN REACT APPLICATION
+    // =========================================================================
+    function App() {
+      // Persistent state backed by localStorage
+      const loadState = (key, fallback) => {
+        try {
+          const saved = localStorage.getItem('kc_' + key);
+          return saved ? JSON.parse(saved) : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+
+      const [activePage, setActivePage] = useState('home');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      // Core Collections State
+      const [artisans, setArtisans] = useState(() => loadState('artisans', INITIAL_ARTISANS));
+      const [products, setProducts] = useState(() => loadState('products', INITIAL_PRODUCTS));
+      const [destinations, setDestinations] = useState(() => loadState('destinations', INITIAL_DESTINATIONS));
+      const [homestays, setHomestays] = useState(() => loadState('homestays', INITIAL_HOMESTAYS));
+      const [guides, setGuides] = useState(() => loadState('guides', INITIAL_GUIDES));
+      const [experiences, setExperiences] = useState(() => loadState('experiences', INITIAL_EXPERIENCES));
+      const [reviews, setReviews] = useState(() => loadState('reviews', INITIAL_REVIEWS));
+
+      // User, Auth, Cart, Wishlist, Orders, Bookings, Recently Viewed
+      const [currentUser, setCurrentUser] = useState(() => loadState('user', {
+        id: 'usr_demo_1',
+        name: 'Aarav Kulkarni',
+        email: 'aarav@kalaconnect.in',
+        role: 'customer', // 'customer' | 'artisan' | 'admin'
+        city: 'Mumbai, Maharashtra',
+        artisanId: 'art_1'
+      }));
+      const [cart, setCart] = useState(() => loadState('cart', [
+        { productId: 'prod_1', quantity: 1 }
+      ]));
+      const [wishlist, setWishlist] = useState(() => loadState('wishlist', ['prod_2']));
+      const [orders, setOrders] = useState(() => loadState('orders', [
+        {
+          id: 'ORD-8492',
+          date: '2026-11-28',
+          items: [{ title: 'Terracotta Hand-Painted Temple Diya Set (6 Pcs)', price: 680, quantity: 2 }],
+          total: 1360,
+          status: 'Delivered',
+          address: '402 Heritage Residency, Bandra West, Mumbai'
+        }
+      ]));
+      const [bookings, setBookings] = useState(() => loadState('bookings', [
+        {
+          id: 'BKG-3019',
+          type: 'Homestay',
+          itemName: 'Sanganer Heritage Haveli & Pottery Courtyard',
+          location: 'Jaipur, Rajasthan',
+          checkIn: '2026-12-18',
+          checkOut: '2026-12-21',
+          guests: 2,
+          total: 8400,
+          status: 'Confirmed'
+        }
+      ]));
+      const [recentlyViewed, setRecentlyViewed] = useState(() => loadState('recent', ['prod_1', 'prod_3']));
+
+      // Filters & Modals
+      const [globalSearch, setGlobalSearch] = useState('');
+      const [marketCategory, setMarketCategory] = useState('All');
+      const [marketSort, setMarketSort] = useState('popular');
+      const [destFilter, setDestFilter] = useState('All');
+      const [selectedProduct, setSelectedProduct] = useState(null);
+      const [selectedArtisanModal, setSelectedArtisanModal] = useState(null);
+      const [bookingModal, setBookingModal] = useState(null); // { type, item }
+      const [authModalOpen, setAuthModalOpen] = useState(false);
+      const [codeDocsOpen, setCodeDocsOpen] = useState(false);
+      const [activeDocTab, setActiveDocTab] = useState('structure');
+      const [toast, setToast] = useState(null);
+
+      // Sync to localStorage
+      useEffect(() => { localStorage.setItem('kc_artisans', JSON.stringify(artisans)); }, [artisans]);
+      useEffect(() => { localStorage.setItem('kc_products', JSON.stringify(products)); }, [products]);
+      useEffect(() => { localStorage.setItem('kc_destinations', JSON.stringify(destinations)); }, [destinations]);
+      useEffect(() => { localStorage.setItem('kc_homestays', JSON.stringify(homestays)); }, [homestays]);
+      useEffect(() => { localStorage.setItem('kc_user', JSON.stringify(currentUser)); }, [currentUser]);
+      useEffect(() => { localStorage.setItem('kc_cart', JSON.stringify(cart)); }, [cart]);
+      useEffect(() => { localStorage.setItem('kc_wishlist', JSON.stringify(wishlist)); }, [wishlist]);
+      useEffect(() => { localStorage.setItem('kc_orders', JSON.stringify(orders)); }, [orders]);
+      useEffect(() => { localStorage.setItem('kc_bookings', JSON.stringify(bookings)); }, [bookings]);
+      useEffect(() => { localStorage.setItem('kc_recent', JSON.stringify(recentlyViewed)); }, [recentlyViewed]);
+
+      useEffect(() => {
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      const showToast = (msg, type = 'success') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      const formatINR = (num) => '₹' + Number(num).toLocaleString('en-IN');
+
+      // Cart & Wishlist Handlers
+      const addToCart = (productId, qty = 1) => {
+        setCart(prev => {
+          const existing = prev.find(item => item.productId === productId);
+          if (existing) {
+            return prev.map(item => item.productId === productId ? { ...item, quantity: item.quantity + qty } : item);
+          }
+          return [...prev, { productId, quantity: qty }];
+        });
+        showToast('Added handicraft to your shopping cart');
+      };
+
+      const updateCartQty = (productId, delta) => {
+        setCart(prev => prev
+          .map(item => item.productId === productId ? { ...item, quantity: item.quantity + delta } : item)
+          .filter(item => item.quantity > 0)
+        );
+      };
+
+      const toggleWishlist = (productId) => {
+        setWishlist(prev => {
+          const exists = prev.includes(productId);
+          showToast(exists ? 'Removed from Wishlist' : 'Saved to Wishlist');
+          return exists ? prev.filter(id => id !== productId) : [...prev, productId];
+        });
+      };
+
+      const openProductDetail = (product) => {
+        setSelectedProduct(product);
+        setRecentlyViewed(prev => [product.id, ...prev.filter(id => id !== product.id)].slice(0, 4));
+      };
+
+      const getArtisanById = (id) => artisans.find(a => a.id === id) || artisans[0];
+
+      // Global Search Results
+      const searchResults = useMemo(() => {
+        const q = globalSearch.trim().toLowerCase();
+        if (!q) return null;
+        return {
+          products: products.filter(p => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.location.toLowerCase().includes(q)),
+          destinations: destinations.filter(d => d.name.toLowerCase().includes(q) || d.state.toLowerCase().includes(q)),
+          homestays: homestays.filter(h => h.name.toLowerCase().includes(q) || h.location.toLowerCase().includes(q)),
+          guides: guides.filter(g => g.name.toLowerCase().includes(q) || g.location.toLowerCase().includes(q)),
+          experiences: experiences.filter(e => e.title.toLowerCase().includes(q) || e.location.toLowerCase().includes(q))
+        };
+      }, [globalSearch, products, destinations, homestays, guides, experiences]);
+
+      // Filtered & Sorted Marketplace Products
+      const filteredProducts = useMemo(() => {
+        let list = [...products];
+        if (marketCategory !== 'All') {
+          list = list.filter(p => p.category === marketCategory);
+        }
+        if (globalSearch.trim() && activePage === 'marketplace') {
+          const q = globalSearch.toLowerCase();
+          list = list.filter(p => p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
+        }
+        if (marketSort === 'price-asc') list.sort((a, b) => a.price - b.price);
+        else if (marketSort === 'price-desc') list.sort((a, b) => b.price - a.price);
+        else list.sort((a, b) => b.popularity - a.popularity);
+        return list;
+      }, [products, marketCategory, marketSort, globalSearch, activePage]);
+
+      const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+      const cartTotal = cart.reduce((acc, item) => {
+        const prod = products.find(p => p.id === item.productId);
+        return acc + (prod ? prod.price * item.quantity : 0);
+      }, 0);
+
+      // Copy code helper (iframe safe)
+      const copyCodeToClipboard = (text) => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Source code copied to clipboard!');
+      };
+
+      const resetDemoData = () => {
+        localStorage.clear();
+        setArtisans(INITIAL_ARTISANS);
+        setProducts(INITIAL_PRODUCTS);
+        setDestinations(INITIAL_DESTINATIONS);
+        setHomestays(INITIAL_HOMESTAYS);
+        setGuides(INITIAL_GUIDES);
+        setExperiences(INITIAL_EXPERIENCES);
+        showToast('Demo database reset to initial seed state');
+      };
+
+      // =======================================================================
+      // NAVIGATION BAR COMPONENT
+      // =======================================================================
+      const navItems = [
+        { id: 'home', label: 'Home' },
+        { id: 'marketplace', label: 'Marketplace' },
+        { id: 'destinations', label: 'Destinations' },
+        { id: 'homestays', label: 'Homestays' },
+        { id: 'guides', label: 'Tour Guides' },
+        { id: 'experiences', label: 'Experiences' },
+        ...(currentUser?.role === 'artisan' ? [{ id: 'artisan-dashboard', label: 'Artisan Studio' }] : []),
+        ...(currentUser?.role === 'admin' ? [{ id: 'admin-dashboard', label: 'Admin Panel' }] : []),
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col bg-beige text-deepBrown">
+          {/* Top Cultural Banner */}
+          <div className="bg-deepBrown text-cream text-xs py-2 px-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 rounded-full bg-terracotta"></span>
+              <span>Empowering 1,200+ Rural Indian Artisans & Heritage Homestays • Direct Fair-Trade Pricing</span>
+            </div>
+            <div className="flex items-center gap-3">
+              {/* Quick Role Switcher for Easy Project Demonstration */}
+              <div className="flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full">
+                <span className="text-sand">Demo Role:</span>
+                <select
+                  value={currentUser?.role || 'guest'}
+                  onChange={(e) => {
+                    const role = e.target.value;
+                    if (role === 'guest') {
+                      setCurrentUser(null);
+                      setActivePage('home');
+                      showToast('Logged out (Guest view)');
+                    } else {
+                      setCurrentUser({
+                        id: 'usr_' + role,
+                        name: role === 'admin' ? 'Dr. Kavita Rao (Admin)' : role === 'artisan' ? 'Rameshwar Prajapati' : 'Aarav Kulkarni',
+                        email: `${role}@kalaconnect.in`,
+                        role,
+                        city: role === 'artisan' ? 'Jaipur, Rajasthan' : 'Mumbai, Maharashtra',
+                        artisanId: 'art_1'
+                      });
+                      if (role === 'artisan') setActivePage('artisan-dashboard');
+                      else if (role === 'admin') setActivePage('admin-dashboard');
+                      showToast(`Switched active role to ${role.toUpperCase()}`);
+                    }
+                  }}
+                  className="bg-transparent text-cream font-semibold focus:outline-none cursor-pointer"
+                >
+                  <option value="customer" className="text-deepBrown">Customer</option>
+                  <option value="artisan" className="text-deepBrown">Artisan</option>
+                  <option value="admin" className="text-deepBrown">Admin</option>
+                  <option value="guest" className="text-deepBrown">Guest (Logged Out)</option>
+                </select>
+              </div>
+
+              <button
+                onClick={() => setCodeDocsOpen(true)}
+                className="bg-terracotta hover:bg-terracottaDark text-white px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1 transition"
+              >
+                <i data-lucide="code-2" className="w-3.5 h-3.5"></i>
+                <span>MERN Source & Docs</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Main Sticky Header */}
+          <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sand shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+              {/* Brand Logo */}
+              <button
+                onClick={() => setActivePage('home')}
+                className="flex items-center gap-2.5 text-left group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-terracotta text-cream flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                  <i data-lucide="sparkles" className="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span className="font-serif text-xl font-bold tracking-tight text-deepBrown block leading-none">
+                    Kala<span className="text-terracotta">Connect</span>
+                  </span>
+                  <span className="text-[10px] uppercase tracking-widest text-olive font-semibold">
+                    Art • Culture • Heritage
+                  </span>
+                </div>
+              </button>
+
+              {/* Desktop Navigation Links */}
+              <nav className="hidden lg:flex items-center gap-1">
+                {navItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActivePage(item.id)}
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
+                      activePage === item.id
+                        ? 'bg-terracotta text-white shadow-sm'
+                        : 'text-deepBrown hover:bg-sand/60'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Action Icons: Cart, Bookings, Auth */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setActivePage('cart')}
+                  className="relative p-2.5 rounded-xl bg-beige hover:bg-sand text-deepBrown transition"
+                  title="Shopping Cart & Bookings"
+                >
+                  <i data-lucide="shopping-bag" className="w-5 h-5"></i>
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-terracotta text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl border border-sand bg-beige hover:bg-sand/70 text-sm font-medium transition"
+                >
+                  <i data-lucide="user-circle" className="w-5 h-5 text-terracotta"></i>
+                  <span className="hidden sm:inline max-w-[110px] truncate">
+                    {currentUser ? currentUser.name.split(' ')[0] : 'Sign In'}
+                  </span>
+                </button>
+
+                {/* Mobile Hamburger */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden p-2.5 rounded-xl bg-beige text-deepBrown"
+                >
+                  <i data-lucide={mobileMenuOpen ? 'x' : 'menu'} className="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Dropdown Menu */}
+            {mobileMenuOpen && (
+              <div className="lg:hidden bg-cream border-b border-sand px-4 py-3 space-y-1">
+                {navItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActivePage(item.id); setMobileMenuOpen(false); }}
+                    className={`block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium ${
+                      activePage === item.id ? 'bg-terracotta text-white' : 'text-deepBrown hover:bg-beige'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {/* ================================================================= */}
+          {/* MAIN PAGE CONTENT ROUTER                                          */}
+          {/* ================================================================= */}
+          <main className="flex-grow">
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE A: HOME PAGE                                               */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'home' && (
+              <div className="fade-in">
+                {/* Hero Section */}
+                <section className="relative heritage-pattern border-b border-sand">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+                    <div className="lg:col-span-7 space-y-6">
+                      <div className="inline-flex items-center gap-2 bg-cream border border-sand px-3.5 py-1.5 rounded-full text-xs font-semibold text-olive shadow-sm">
+                        <i data-lucide="award" className="w-4 h-4 text-terracotta"></i>
+                        <span>GI-Tagged Crafts • Authentic Homestays • Cultural Immersion</span>
+                      </div>
+
+                      <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-deepBrown leading-tight">
+                        Discover Local <span className="text-terracotta italic">Art, Culture</span> & Experiences
+                      </h1>
+
+                      <p className="text-base sm:text-lg text-deepBrown/80 max-w-2xl leading-relaxed">
+                        Connect directly with India’s master artisans, bring home centuries-old handcrafted treasures, and stay in heritage craft villages guided by local storytellers.
+                      </p>
+
+                      {/* Global Search Bar */}
+                      <div className="bg-cream p-2 rounded-2xl shadow-lg border border-sand flex flex-col sm:flex-row gap-2 max-w-2xl">
+                        <div className="flex-grow flex items-center gap-2.5 px-3 py-2">
+                          <i data-lucide="search" className="w-5 h-5 text-terracotta shrink-0"></i>
+                          <input
+                            type="text"
+                            value={globalSearch}
+                            onChange={(e) => setGlobalSearch(e.target.value)}
+                            placeholder="Search blue pottery, Banarasi silk, Jaipur, homestays, workshops..."
+                            className="w-full bg-transparent text-sm text-deepBrown placeholder:text-deepBrown/50 focus:outline-none"
+                          />
+                          {globalSearch && (
+                            <button onClick={() => setGlobalSearch('')} className="text-xs text-deepBrown/50 hover:text-deepBrown">
+                              Clear
+                            </button>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => setActivePage('marketplace')}
+                          className="bg-terracotta hover:bg-terracottaDark text-white px-6 py-3 rounded-xl font-semibold text-sm transition shadow-sm shrink-0"
+                        >
+                          Search All
+                        </button>
+                      </div>
+
+                      {/* Live Instant Search Preview Dropdown */}
+                      {searchResults && (
+                        <div className="bg-cream border border-sand rounded-2xl p-4 shadow-xl max-w-2xl space-y-3">
+                          <div className="flex justify-between items-center border-b border-sand pb-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-olive">
+                              Instant Results for "{globalSearch}"
+                            </span>
+                            <button onClick={() => setGlobalSearch('')} className="text-xs text-terracotta font-semibold">Close</button>
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-2 text-sm">
+                            {searchResults.products.slice(0, 2).map(p => (
+                              <button key={p.id} onClick={() => openProductDetail(p)} className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-beige text-left">
+                                <img src={p.image} alt={p.title} className="w-10 h-10 rounded-lg object-cover" />
+                                <div>
+                                  <p className="font-semibold line-clamp-1">{p.title}</p>
+                                  <p className="text-xs text-terracotta font-bold">{formatINR(p.price)} • Handicraft</p>
+                                </div>
+                              </button>
+                            ))}
+                            {searchResults.destinations.slice(0, 2).map(d => (
+                              <button key={d.id} onClick={() => setActivePage('destinations')} className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-beige text-left">
+                                <img src={d.image} alt={d.name} className="w-10 h-10 rounded-lg object-cover" />
+                                <div>
+                                  <p className="font-semibold line-clamp-1">{d.name}</p>
+                                  <p className="text-xs text-olive font-bold">{d.state} • Destination</p>
+                                </div>
+                              </button>
+                            ))}
+                            {searchResults.homestays.slice(0, 1).map(h => (
+                              <button key={h.id} onClick={() => setActivePage('homestays')} className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-beige text-left">
+                                <img src={h.image} alt={h.name} className="w-10 h-10 rounded-lg object-cover" />
+                                <div>
+                                  <p className="font-semibold line-clamp-1">{h.name}</p>
+                                  <p className="text-xs text-ochre font-bold">{formatINR(h.pricePerNight)}/night • Homestay</p>
+                                </div>
+                              </button>
+                            ))}
+                            {searchResults.experiences.slice(0, 1).map(e => (
+                              <button key={e.id} onClick={() => setActivePage('experiences')} className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-beige text-left">
+                                <img src={e.image} alt={e.title} className="w-10 h-10 rounded-lg object-cover" />
+                                <div>
+                                  <p className="font-semibold line-clamp-1">{e.title}</p>
+                                  <p className="text-xs text-terracotta font-bold">{formatINR(e.price)} • Workshop</p>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Primary Call-to-Action Buttons */}
+                      <div className="flex flex-wrap gap-3 pt-2">
+                        <button
+                          onClick={() => setActivePage('marketplace')}
+                          className="bg-deepBrown hover:bg-deepBrown/90 text-cream px-6 py-3.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md transition"
+                        >
+                          <span>Explore Marketplace</span>
+                          <i data-lucide="arrow-right" className="w-4 h-4"></i>
+                        </button>
+                        <button
+                          onClick={() => setActivePage('experiences')}
+                          className="bg-olive hover:bg-oliveLight text-white px-6 py-3.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md transition"
+                        >
+                          <i data-lucide="compass" className="w-4 h-4"></i>
+                          <span>Discover Experiences</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Hero Collage */}
+                    <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+                      <div className="space-y-4">
+                        <div className="rounded-3xl overflow-hidden shadow-lg border-4 border-cream">
+                          <img
+                            src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=600&q=80"
+                            alt="Jaipur Blue Pottery"
+                            className="w-full h-52 object-cover hover:scale-105 transition duration-500"
+                          />
+                        </div>
+                        <div className="bg-cream p-4 rounded-2xl border border-sand shadow-sm">
+                          <p className="font-serif font-bold text-lg text-terracotta">100% Direct</p>
+                          <p className="text-xs text-deepBrown/75">Zero middlemen. Every rupee supports rural artisan families.</p>
+                        </div>
+                      </div>
+                      <div className="space-y-4 pt-6">
+                        <div className="bg-olive text-cream p-4 rounded-2xl shadow-sm">
+                          <p className="font-serif font-bold text-lg">28+ Craft Clusters</p>
+                          <p className="text-xs text-cream/80">From Kutch embroidery to Kashi handlooms.</p>
+                        </div>
+                        <div className="rounded-3xl overflow-hidden shadow-lg border-4 border-cream">
+                          <img
+                            src="https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=600&q=80"
+                            alt="Heritage Architecture"
+                            className="w-full h-56 object-cover hover:scale-105 transition duration-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Featured Handicrafts Section */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                  <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Curated Treasures</span>
+                      <h2 className="font-serif text-3xl font-bold text-deepBrown mt-1">Featured Indian Handicrafts</h2>
+                    </div>
+                    <button onClick={() => setActivePage('marketplace')} className="text-sm font-semibold text-terracotta hover:underline flex items-center gap-1">
+                      View All Handicrafts <i data-lucide="chevron-right" className="w-4 h-4"></i>
+                    </button>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {products.slice(0, 4).map(prod => {
+                      const artisan = getArtisanById(prod.artisanId);
+                      const isWished = wishlist.includes(prod.id);
+                      return (
+                        <div key={prod.id} className="bg-cream rounded-2xl border border-sand overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                          <div className="relative h-52 overflow-hidden group cursor-pointer" onClick={() => openProductDetail(prod)}>
+                            <img src={prod.image} alt={prod.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                            <span className="absolute top-3 left-3 bg-cream/95 text-deepBrown text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                              {prod.category}
+                            </span>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); toggleWishlist(prod.id); }}
+                              className={`absolute top-3 right-3 p-2 rounded-full shadow ${isWished ? 'bg-terracotta text-white' : 'bg-cream/90 text-deepBrown'}`}
+                            >
+                              <i data-lucide="heart" className="w-4 h-4"></i>
+                            </button>
+                          </div>
+                          <div className="p-4 flex-grow flex flex-col justify-between space-y-3">
+                            <div>
+                              <p className="text-xs text-olive font-medium">{prod.location}</p>
+                              <h3
+                                onClick={() => openProductDetail(prod)}
+                                className="font-serif font-bold text-lg text-deepBrown hover:text-terracotta cursor-pointer line-clamp-1 mt-0.5"
+                              >
+                                {prod.title}
+                              </h3>
+                              <button
+                                onClick={() => setSelectedArtisanModal(artisan)}
+                                className="text-xs text-deepBrown/70 hover:text-terracotta underline mt-1"
+                              >
+                                By {artisan.name}
+                              </button>
+                            </div>
+                            <div className="flex items-center justify-between pt-2 border-t border-sand">
+                              <span className="font-bold text-lg text-deepBrown">{formatINR(prod.price)}</span>
+                              <button
+                                onClick={() => addToCart(prod.id)}
+                                className="bg-terracotta hover:bg-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition"
+                              >
+                                Add to Cart
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Featured Master Artisans & Stories */}
+                <section className="bg-sand/40 border-y border-sand py-14">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-widest text-olive">Faces Behind the Craft</span>
+                        <h2 className="font-serif text-3xl font-bold text-deepBrown mt-1">Meet Our Master Artisans</h2>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setCurrentUser({ id: 'usr_art_new', name: 'Rameshwar Prajapati', email: 'artisan@kalaconnect.in', role: 'artisan', artisanId: 'art_1' });
+                          setActivePage('artisan-dashboard');
+                        }}
+                        className="bg-olive text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-oliveLight transition"
+                      >
+                        Register / Open Artisan Studio
+                      </button>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                      {artisans.filter(a => a.approved).map(art => (
+                        <div key={art.id} className="bg-cream rounded-2xl p-5 border border-sand shadow-sm flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center gap-3 mb-3">
+                              <img src={art.avatar} alt={art.name} className="w-14 h-14 rounded-full object-cover border-2 border-terracotta" />
+                              <div>
+                                <h3 className="font-serif font-bold text-base text-deepBrown">{art.name}</h3>
+                                <p className="text-xs text-terracotta font-semibold">{art.specialty} • {art.experienceYears} Yrs</p>
+                                <p className="text-[11px] text-deepBrown/70">{art.location}</p>
+                              </div>
+                            </div>
+                            <p className="text-xs text-deepBrown/80 leading-relaxed line-clamp-3">{art.bio}</p>
+                          </div>
+                          <button
+                            onClick={() => setSelectedArtisanModal(art)}
+                            className="mt-4 w-full py-2 rounded-xl border border-terracotta text-terracotta hover:bg-terracotta hover:text-white text-xs font-semibold transition"
+                          >
+                            Read Artisan Story & Crafts
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Popular Destinations & Homestays Preview */}
+                <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
+                  <div>
+                    <div className="flex items-end justify-between mb-6">
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Cultural Trails</span>
+                        <h2 className="font-serif text-3xl font-bold text-deepBrown mt-1">Popular Craft Destinations</h2>
+                      </div>
+                      <button onClick={() => setActivePage('destinations')} className="text-sm font-semibold text-terracotta hover:underline">
+                        Explore All Destinations →
+                      </button>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-6">
+                      {destinations.slice(0, 2).map(dest => (
+                        <div key={dest.id} className="bg-cream rounded-2xl border border-sand overflow-hidden shadow-sm grid sm:grid-cols-5">
+                          <img src={dest.image} alt={dest.name} className="sm:col-span-2 h-48 sm:h-full w-full object-cover" />
+                          <div className="sm:col-span-3 p-5 flex flex-col justify-between">
+                            <div>
+                              <span className="text-xs font-bold text-olive">{dest.state} • Best: {dest.bestSeason}</span>
+                              <h3 className="font-serif font-bold text-xl text-deepBrown mt-1">{dest.name}</h3>
+                              <p className="text-xs text-deepBrown/80 mt-2 line-clamp-3">{dest.description}</p>
+                            </div>
+                            <div className="mt-4 flex items-center justify-between">
+                              <button onClick={() => setActivePage('destinations')} className="text-xs font-semibold text-terracotta hover:underline">
+                                View Attractions & Culture
+                              </button>
+                              <a href={dest.mapUrl} target="_blank" rel="noreferrer" className="text-xs bg-beige px-3 py-1.5 rounded-lg font-medium hover:bg-sand">
+                                📍 Map
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Cultural Experiences & Workshops Strip */}
+                  <div className="bg-deepBrown text-cream rounded-3xl p-6 sm:p-10">
+                    <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-widest text-ochre">Live & Immersive</span>
+                        <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-1">Cultural Workshops & Upcoming Festivals</h2>
+                      </div>
+                      <button onClick={() => setActivePage('experiences')} className="bg-terracotta hover:bg-terracottaDark text-white px-4 py-2.5 rounded-xl text-xs font-semibold">
+                        Browse All Experiences
+                      </button>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-5">
+                      {experiences.slice(0, 3).map(exp => (
+                        <div key={exp.id} className="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10 flex flex-col justify-between">
+                          <div>
+                            <span className="text-[11px] bg-ochre/20 text-ochre px-2.5 py-0.5 rounded-full font-semibold">{exp.category}</span>
+                            <h3 className="font-serif font-bold text-lg mt-2">{exp.title}</h3>
+                            <p className="text-xs text-sand/80 mt-1">{exp.location} • {exp.duration}</p>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                            <span className="font-bold text-ochre">{formatINR(exp.price)} / person</span>
+                            <button
+                              onClick={() => setBookingModal({ type: 'Experience', item: exp })}
+                              className="bg-cream text-deepBrown px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-sand"
+                            >
+                              Book Slot
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Customer & Traveler Testimonials */}
+                  <div>
+                    <h2 className="font-serif text-2xl font-bold text-deepBrown mb-6 text-center">Voices of Patrons & Cultural Travelers</h2>
+                    <div className="grid md:grid-cols-3 gap-6">
+                      {reviews.map(rev => (
+                        <div key={rev.id} className="bg-cream p-5 rounded-2xl border border-sand shadow-sm">
+                          <div className="flex items-center gap-1 text-ochre mb-2">
+                            {'★★★★★'.slice(0, rev.rating)}
+                          </div>
+                          <p className="text-sm text-deepBrown/85 italic">"{rev.comment}"</p>
+                          <div className="mt-4 pt-3 border-t border-sand">
+                            <p className="font-bold text-sm text-deepBrown">{rev.userName} <span className="font-normal text-xs text-deepBrown/60">({rev.city})</span></p>
+                            <p className="text-xs text-olive">Verified: {rev.item}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE B: ARTISAN MARKETPLACE                                     */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'marketplace' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Authentic Handmade Store</span>
+                    <h1 className="font-serif text-3xl sm:text-4xl font-bold text-deepBrown mt-1">Artisan Handicraft Marketplace</h1>
+                    <p className="text-sm text-deepBrown/75 mt-1">Every purchase directly supports traditional craft clusters across India.</p>
+                  </div>
+
+                  {/* Search & Sort Controls */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center bg-cream border border-sand rounded-xl px-3 py-2">
+                      <i data-lucide="search" className="w-4 h-4 text-deepBrown/50 mr-2"></i>
+                      <input
+                        type="text"
+                        value={globalSearch}
+                        onChange={(e) => setGlobalSearch(e.target.value)}
+                        placeholder="Filter crafts or cities..."
+                        className="bg-transparent text-sm focus:outline-none w-44"
+                      />
+                    </div>
+                    <select
+                      value={marketSort}
+                      onChange={(e) => setMarketSort(e.target.value)}
+                      className="bg-cream border border-sand rounded-xl px-3 py-2 text-sm font-medium focus:outline-none"
+                    >
+                      <option value="popular">Sort: Most Popular</option>
+                      <option value="price-asc">Price: Low to High (INR)</option>
+                      <option value="price-desc">Price: High to Low (INR)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Category Filter Pills */}
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {['All', 'Pottery', 'Textiles', 'Paintings', 'Jewellery', 'Woodcraft', 'Traditional Decorations'].map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setMarketCategory(cat)}
+                      className={`px-4 py-2 rounded-full text-xs font-semibold transition ${
+                        marketCategory === cat
+                          ? 'bg-terracotta text-white shadow-sm'
+                          : 'bg-cream border border-sand text-deepBrown hover:bg-sand/60'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Product Grid */}
+                {filteredProducts.length === 0 ? (
+                  <div className="bg-cream rounded-2xl p-12 text-center border border-sand">
+                    <p className="font-serif text-xl font-bold">No handicrafts matched your filter.</p>
+                    <button onClick={() => { setMarketCategory('All'); setGlobalSearch(''); }} className="mt-3 text-sm text-terracotta font-semibold underline">
+                      Reset Filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {filteredProducts.map(prod => {
+                      const artisan = getArtisanById(prod.artisanId);
+                      const isWished = wishlist.includes(prod.id);
+                      return (
+                        <div key={prod.id} className="bg-cream rounded-2xl border border-sand overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+                          <div className="relative h-56 overflow-hidden group cursor-pointer" onClick={() => openProductDetail(prod)}>
+                            <img src={prod.image} alt={prod.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                            <span className="absolute top-3 left-3 bg-cream/95 text-deepBrown text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                              {prod.category}
+                            </span>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); toggleWishlist(prod.id); }}
+                              className={`absolute top-3 right-3 p-2 rounded-full shadow transition ${isWished ? 'bg-terracotta text-white' : 'bg-cream/90 text-deepBrown hover:bg-cream'}`}
+                            >
+                              <i data-lucide="heart" className="w-4 h-4"></i>
+                            </button>
+                          </div>
+                          <div className="p-4 flex-grow flex flex-col justify-between space-y-3">
+                            <div>
+                              <div className="flex items-center justify-between text-xs text-olive font-medium">
+                                <span>{prod.location}</span>
+                                <span>★ {prod.rating} ({prod.reviewsCount})</span>
+                              </div>
+                              <h3
+                                onClick={() => openProductDetail(prod)}
+                                className="font-serif font-bold text-lg text-deepBrown hover:text-terracotta cursor-pointer mt-1"
+                              >
+                                {prod.title}
+                              </h3>
+                              <p className="text-xs text-deepBrown/70 line-clamp-2 mt-1">{prod.description}</p>
+                              <button
+                                onClick={() => setSelectedArtisanModal(artisan)}
+                                className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-deepBrown/80 hover:text-terracotta"
+                              >
+                                <img src={artisan.avatar} alt={artisan.name} className="w-5 h-5 rounded-full object-cover" />
+                                <span className="underline">{artisan.name}</span>
+                              </button>
+                            </div>
+
+                            <div className="pt-3 border-t border-sand flex items-center justify-between gap-2">
+                              <div>
+                                <span className="font-bold text-lg text-deepBrown block">{formatINR(prod.price)}</span>
+                                <span className="text-[10px] text-olive">In stock: {prod.stock}</span>
+                              </div>
+                              <div className="flex gap-1.5">
+                                <button
+                                  onClick={() => openProductDetail(prod)}
+                                  className="px-2.5 py-2 rounded-xl border border-sand text-xs font-semibold hover:bg-beige"
+                                >
+                                  Details
+                                </button>
+                                <button
+                                  onClick={() => addToCart(prod.id)}
+                                  className="bg-terracotta hover:bg-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition"
+                                >
+                                  + Cart
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Recently Viewed & Personalized Recommendations */}
+                {recentlyViewed.length > 0 && (
+                  <div className="mt-14 pt-8 border-t border-sand">
+                    <h3 className="font-serif text-xl font-bold text-deepBrown mb-4">Recently Viewed Handicrafts</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      {recentlyViewed.map(id => {
+                        const item = products.find(p => p.id === id);
+                        if (!item) return null;
+                        return (
+                          <div key={id} onClick={() => openProductDetail(item)} className="bg-cream p-3 rounded-xl border border-sand flex items-center gap-3 cursor-pointer hover:border-terracotta">
+                            <img src={item.image} alt={item.title} className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                            <div className="min-w-0">
+                              <p className="font-semibold text-xs truncate">{item.title}</p>
+                              <p className="text-xs text-terracotta font-bold mt-0.5">{formatINR(item.price)}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE C: ARTISAN REGISTRATION & DASHBOARD                        */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'artisan-dashboard' && (
+              <ArtisanDashboardView
+                currentUser={currentUser}
+                artisans={artisans}
+                setArtisans={setArtisans}
+                products={products}
+                setProducts={setProducts}
+                orders={orders}
+                formatINR={formatINR}
+                showToast={showToast}
+              />
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE D: TOURISM & DESTINATIONS                                  */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'destinations' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+                <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-widest text-olive">Heritage & Craft Tourism</span>
+                    <h1 className="font-serif text-3xl sm:text-4xl font-bold text-deepBrown mt-1">Explore Cultural Destinations</h1>
+                  </div>
+                  <div className="flex gap-2">
+                    {['All', 'North India', 'South India', 'West India'].map(reg => (
+                      <button
+                        key={reg}
+                        onClick={() => setDestFilter(reg)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
+                          destFilter === reg ? 'bg-olive text-white' : 'bg-cream border border-sand text-deepBrown'
+                        }`}
+                      >
+                        {reg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8">
+                  {destinations
+                    .filter(d => destFilter === 'All' || d.region === destFilter)
+                    .map(dest => (
+                      <div key={dest.id} className="bg-cream rounded-3xl border border-sand overflow-hidden shadow-sm flex flex-col">
+                        <div className="relative h-64">
+                          <img src={dest.image} alt={dest.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-4 left-4 bg-deepBrown/90 text-cream text-xs font-semibold px-3 py-1 rounded-full">
+                            {dest.state} • {dest.region}
+                          </span>
+                        </div>
+                        <div className="p-6 space-y-4 flex-grow flex flex-col justify-between">
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <h2 className="font-serif text-2xl font-bold text-deepBrown">{dest.name}</h2>
+                            </div>
+                            <p className="text-sm text-deepBrown/80 leading-relaxed">{dest.description}</p>
+                            <div className="bg-beige p-3.5 rounded-2xl border border-sand">
+                              <p className="text-xs font-bold text-terracotta uppercase tracking-wider mb-1">Local Culture & Traditions</p>
+                              <p className="text-xs text-deepBrown/85">{dest.culture}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-olive mb-1.5">Nearby Heritage & Craft Attractions:</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {dest.attractions.map(attr => (
+                                  <span key={attr} className="text-xs bg-sand/70 text-deepBrown px-2.5 py-1 rounded-lg font-medium">
+                                    {attr}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-4 border-t border-sand flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-deepBrown/70">Best Season: {dest.bestSeason}</span>
+                            <div className="flex gap-2">
+                              <a
+                                href={dest.mapUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="px-3.5 py-2 rounded-xl border border-sand text-xs font-semibold hover:bg-beige flex items-center gap-1"
+                              >
+                                <i data-lucide="map-pin" className="w-3.5 h-3.5 text-terracotta"></i> Google Maps
+                              </a>
+                              <button
+                                onClick={() => setActivePage('homestays')}
+                                className="bg-terracotta text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-terracottaDark"
+                              >
+                                Find Homestays
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE E: HOMESTAY BOOKING                                        */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'homestays' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+                <div className="mb-8">
+                  <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Live With Artisan Families</span>
+                  <h1 className="font-serif text-3xl sm:text-4xl font-bold text-deepBrown mt-1">Heritage & Village Homestays</h1>
+                  <p className="text-sm text-deepBrown/75 mt-1">Authentic courtyard havelis, eco-mud cottages, and riverside homes.</p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-6">
+                  {homestays.map(home => (
+                    <div key={home.id} className="bg-cream rounded-2xl border border-sand overflow-hidden shadow-sm flex flex-col justify-between">
+                      <div>
+                        <div className="relative h-56">
+                          <img src={home.image} alt={home.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 right-3 bg-cream/95 text-deepBrown text-xs font-bold px-2.5 py-1 rounded-full">
+                            ★ {home.rating}
+                          </span>
+                        </div>
+                        <div className="p-5 space-y-3">
+                          <p className="text-xs font-semibold text-olive">{home.location}</p>
+                          <h2 className="font-serif text-xl font-bold text-deepBrown">{home.name}</h2>
+                          <p className="text-xs text-deepBrown/70">Hosted by <span className="font-semibold">{home.host}</span></p>
+                          <p className="text-xs text-deepBrown/80 leading-relaxed">{home.description}</p>
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {home.facilities.map(fac => (
+                              <span key={fac} className="text-[11px] bg-beige border border-sand px-2 py-0.5 rounded-md text-deepBrown">
+                                ✓ {fac}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-5 pt-3 border-t border-sand flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-lg text-deepBrown">{formatINR(home.pricePerNight)}</span>
+                          <span className="text-xs text-deepBrown/60"> / night</span>
+                        </div>
+                        <button
+                          onClick={() => setBookingModal({ type: 'Homestay', item: home })}
+                          className="bg-terracotta hover:bg-terracottaDark text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition"
+                        >
+                          Select Dates & Book
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE F: LOCAL TOUR GUIDE SERVICES                               */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'guides' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+                <div className="mb-8">
+                  <span className="text-xs font-bold uppercase tracking-widest text-olive">Certified Cultural Storytellers</span>
+                  <h1 className="font-serif text-3xl sm:text-4xl font-bold text-deepBrown mt-1">Local Tour Guides & Craft Walks</h1>
+                  <p className="text-sm text-deepBrown/75 mt-1">Explore hidden artisan alleys, monuments, and culinary trails with native experts.</p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-6">
+                  {guides.map(guide => (
+                    <div key={guide.id} className="bg-cream rounded-2xl border border-sand p-6 shadow-sm flex flex-col justify-between space-y-4">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <img src={guide.avatar} alt={guide.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-olive" />
+                          <div>
+                            <h2 className="font-serif text-xl font-bold text-deepBrown">{guide.name}</h2>
+                            <p className="text-xs text-terracotta font-semibold">{guide.location}</p>
+                            <p className="text-xs text-deepBrown/70">{guide.experienceYears} Years Exp • ★ {guide.rating}</p>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-deepBrown/80 leading-relaxed">{guide.bio}</p>
+
+                        <div>
+                          <p className="text-xs font-bold text-deepBrown mb-1">Languages Spoken:</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {guide.languages.map(lang => (
+                              <span key={lang} className="text-[11px] bg-olive/10 text-olive font-semibold px-2.5 py-0.5 rounded-full">
+                                {lang}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-bold text-deepBrown mb-1">Curated Tour Packages:</p>
+                          <ul className="space-y-1">
+                            {guide.packages.map(pkg => (
+                              <li key={pkg} className="text-xs text-deepBrown/80 flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-terracotta"></span> {pkg}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-sand flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-lg text-deepBrown">{formatINR(guide.pricePerDay)}</span>
+                          <span className="text-xs text-deepBrown/60"> / day</span>
+                        </div>
+                        <button
+                          onClick={() => setBookingModal({ type: 'TourGuide', item: guide })}
+                          className="bg-olive hover:bg-oliveLight text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition"
+                        >
+                          Book Tour Guide
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE G: CULTURAL EXPERIENCES                                    */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'experiences' && (
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+                <div className="mb-8">
+                  <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Hands-On Heritage</span>
+                  <h1 className="font-serif text-3xl sm:text-4xl font-bold text-deepBrown mt-1">Cultural Experiences & Workshops</h1>
+                  <p className="text-sm text-deepBrown/75 mt-1">Learn pottery, block printing, folk music, and traditional regional cuisine directly from masters.</p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {experiences.map(exp => (
+                    <div key={exp.id} className="bg-cream rounded-2xl border border-sand overflow-hidden shadow-sm grid sm:grid-cols-5">
+                      <img src={exp.image} alt={exp.title} className="sm:col-span-2 h-52 sm:h-full w-full object-cover" />
+                      <div className="sm:col-span-3 p-5 flex flex-col justify-between space-y-3">
+                        <div>
+                          <span className="text-[11px] font-bold bg-terracotta/10 text-terracotta px-2.5 py-0.5 rounded-full">
+                            {exp.category}
+                          </span>
+                          <h2 className="font-serif text-xl font-bold text-deepBrown mt-2">{exp.title}</h2>
+                          <p className="text-xs text-olive font-semibold mt-1">📍 {exp.location} • ⏱ {exp.duration}</p>
+                          <p className="text-xs text-deepBrown/60 mt-0.5">🗓 {exp.date}</p>
+                          <p className="text-xs text-deepBrown/80 mt-2 leading-relaxed">{exp.description}</p>
+                        </div>
+                        <div className="pt-3 border-t border-sand flex items-center justify-between">
+                          <div>
+                            <span className="font-bold text-lg text-deepBrown">{formatINR(exp.price)}</span>
+                            <span className="text-xs text-deepBrown/60"> / guest</span>
+                          </div>
+                          <button
+                            onClick={() => setBookingModal({ type: 'Experience', item: exp })}
+                            className="bg-terracotta hover:bg-terracottaDark text-white px-4 py-2 rounded-xl text-xs font-semibold transition"
+                          >
+                            Reserve Experience
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE I: SHOPPING CART, WISHLIST, ORDERS & BOOKINGS              */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'cart' && (
+              <CartAndBookingsView
+                cart={cart}
+                products={products}
+                wishlist={wishlist}
+                orders={orders}
+                setOrders={setOrders}
+                setCart={setCart}
+                bookings={bookings}
+                updateCartQty={updateCartQty}
+                toggleWishlist={toggleWishlist}
+                addToCart={addToCart}
+                cartTotal={cartTotal}
+                formatINR={formatINR}
+                showToast={showToast}
+                currentUser={currentUser}
+              />
+            )}
+
+            {/* --------------------------------------------------------------- */}
+            {/* PAGE J: ADMIN DASHBOARD                                         */}
+            {/* --------------------------------------------------------------- */}
+            {activePage === 'admin-dashboard' && (
+              <AdminDashboardView
+                artisans={artisans}
+                setArtisans={setArtisans}
+                products={products}
+                setProducts={setProducts}
+                destinations={destinations}
+                setDestinations={setDestinations}
+                orders={orders}
+                bookings={bookings}
+                reviews={reviews}
+                setReviews={setReviews}
+                formatINR={formatINR}
+                showToast={showToast}
+                resetDemoData={resetDemoData}
+              />
+            )}
+          </main>
+
+          {/* ================================================================= */}
+          {/* FOOTER                                                            */}
+          {/* ================================================================= */}
+          <footer className="bg-deepBrown text-cream mt-16 border-t border-sand/20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-terracotta flex items-center justify-center">
+                    <i data-lucide="sparkles" className="w-4 h-4 text-white"></i>
+                  </div>
+                  <span className="font-serif text-xl font-bold">KalaConnect</span>
+                </div>
+                <p className="text-xs text-sand/80 leading-relaxed">
+                  A full-stack digital marketplace & cultural tourism platform preserving traditional Indian handicrafts and empowering rural artisans.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-serif font-bold text-sm text-ochre uppercase tracking-wider mb-3">Explore</h4>
+                <ul className="space-y-2 text-xs text-sand/80">
+                  <li><button onClick={() => setActivePage('marketplace')} className="hover:text-white">Handicraft Marketplace</button></li>
+                  <li><button onClick={() => setActivePage('destinations')} className="hover:text-white">Cultural Destinations</button></li>
+                  <li><button onClick={() => setActivePage('homestays')} className="hover:text-white">Heritage Homestays</button></li>
+                  <li><button onClick={() => setActivePage('guides')} className="hover:text-white">Local Tour Guides</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-serif font-bold text-sm text-ochre uppercase tracking-wider mb-3">Portals</h4>
+                <ul className="space-y-2 text-xs text-sand/80">
+                  <li><button onClick={() => setAuthModalOpen(true)} className="hover:text-white">Customer / Artisan Login</button></li>
+                  <li><button onClick={() => { setCurrentUser({ id: 'usr_art', name: 'Rameshwar Prajapati', role: 'artisan', artisanId: 'art_1' }); setActivePage('artisan-dashboard'); }} className="hover:text-white">Artisan Seller Dashboard</button></li>
+                  <li><button onClick={() => { setCurrentUser({ id: 'usr_adm', name: 'Admin', role: 'admin' }); setActivePage('admin-dashboard'); }} className="hover:text-white">Admin Control Panel</button></li>
+                  <li><button onClick={() => setCodeDocsOpen(true)} className="hover:text-white">MERN Architecture & Docs</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-serif font-bold text-sm text-ochre uppercase tracking-wider mb-3">Tech Stack</h4>
+                <p className="text-xs text-sand/80 leading-relaxed">
+                  Built with React.js, Tailwind CSS, Node.js, Express.js & MongoDB (12 Normalized Collections, JWT RBAC & REST APIs).
+                </p>
+                <button
+                  onClick={() => setCodeDocsOpen(true)}
+                  className="mt-3 bg-terracotta hover:bg-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs font-semibold"
+                >
+                  Inspect Full MERN Code
+                </button>
+              </div>
+            </div>
+            <div className="border-t border-white/10 py-4 text-center text-xs text-sand/60">
+              © 2026 KalaConnect – Local Artisan & Handicraft Marketplace. Built for Cultural Preservation & CSE Project Demonstration.
+            </div>
+          </footer>
+
+          {/* ================================================================= */}
+          {/* MODALS & DRAWERS                                                  */}
+          {/* ================================================================= */}
+
+          {/* 1. Product Detail Modal */}
+          {selectedProduct && (
+            <div className="fixed inset-0 z-50 bg-deepBrown/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedProduct(null)}>
+              <div className="bg-cream rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-sand grid md:grid-cols-2" onClick={e => e.stopPropagation()}>
+                <img src={selectedProduct.image} alt={selectedProduct.title} className="w-full h-72 md:h-full object-cover" />
+                <div className="p-6 sm:p-8 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="flex justify-between items-start">
+                      <span className="text-xs font-bold bg-terracotta/10 text-terracotta px-3 py-1 rounded-full">{selectedProduct.category}</span>
+                      <button onClick={() => setSelectedProduct(null)} className="p-1.5 rounded-full hover:bg-beige">
+                        <i data-lucide="x" className="w-5 h-5"></i>
+                      </button>
+                    </div>
+                    <h2 className="font-serif text-2xl font-bold text-deepBrown mt-3">{selectedProduct.title}</h2>
+                    <p className="text-xs text-olive font-semibold mt-1">📍 Crafted in {selectedProduct.location} • ★ {selectedProduct.rating} ({selectedProduct.reviewsCount} reviews)</p>
+                    <p className="text-2xl font-bold text-terracotta mt-3">{formatINR(selectedProduct.price)}</p>
+                    <p className="text-sm text-deepBrown/80 mt-3 leading-relaxed">{selectedProduct.description}</p>
+
+                    {/* Artisan Attribution Card */}
+                    {(() => {
+                      const art = getArtisanById(selectedProduct.artisanId);
+                      return (
+                        <div className="mt-4 p-3 rounded-2xl bg-beige border border-sand flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <img src={art.avatar} alt={art.name} className="w-10 h-10 rounded-full object-cover" />
+                            <div>
+                              <p className="text-xs font-bold text-deepBrown">{art.name}</p>
+                              <p className="text-[11px] text-deepBrown/70">{art.studio}</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => { setSelectedProduct(null); setSelectedArtisanModal(art); }}
+                            className="text-xs font-semibold text-terracotta underline"
+                          >
+                            Artisan Profile
+                          </button>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      onClick={() => { addToCart(selectedProduct.id); setSelectedProduct(null); }}
+                      className="flex-grow bg-terracotta hover:bg-terracottaDark text-white py-3 rounded-xl font-semibold text-sm transition"
+                    >
+                      Add to Cart • {formatINR(selectedProduct.price)}
+                    </button>
+                    <button
+                      onClick={() => toggleWishlist(selectedProduct.id)}
+                      className={`p-3 rounded-xl border ${wishlist.includes(selectedProduct.id) ? 'bg-terracotta text-white border-terracotta' : 'border-sand hover:bg-beige'}`}
+                    >
+                      <i data-lucide="heart" className="w-5 h-5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. Artisan Story & Profile Modal */}
+          {selectedArtisanModal && (
+            <div className="fixed inset-0 z-50 bg-deepBrown/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedArtisanModal(null)}>
+              <div className="bg-cream rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-sand space-y-5" onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-4">
+                    <img src={selectedArtisanModal.avatar} alt={selectedArtisanModal.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-terracotta" />
+                    <div>
+                      <span className="text-xs font-bold text-olive uppercase">{selectedArtisanModal.specialty} Master</span>
+                      <h2 className="font-serif text-2xl font-bold text-deepBrown">{selectedArtisanModal.name}</h2>
+                      <p className="text-xs text-deepBrown/70">{selectedArtisanModal.studio} • {selectedArtisanModal.location}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setSelectedArtisanModal(null)} className="p-1.5 rounded-full hover:bg-beige">
+                    <i data-lucide="x" className="w-5 h-5"></i>
+                  </button>
+                </div>
+                <div className="bg-beige p-4 rounded-2xl border border-sand">
+                  <h4 className="font-serif font-bold text-sm text-terracotta mb-1">Artisan Heritage Story</h4>
+                  <p className="text-sm text-deepBrown/85 leading-relaxed">{selectedArtisanModal.bio}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-deepBrown/70 mb-2">Handicrafts by {selectedArtisanModal.name}</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    {products.filter(p => p.artisanId === selectedArtisanModal.id).map(p => (
+                      <div key={p.id} onClick={() => { setSelectedArtisanModal(null); openProductDetail(p); }} className="p-2.5 rounded-xl border border-sand hover:border-terracotta cursor-pointer flex items-center gap-2.5">
+                        <img src={p.image} alt={p.title} className="w-12 h-12 rounded-lg object-cover" />
+                        <div>
+                          <p className="text-xs font-bold line-clamp-1">{p.title}</p>
+                          <p className="text-xs text-terracotta font-bold">{formatINR(p.price)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Unified Booking Modal (Homestays, Tour Guides, Cultural Experiences) */}
+          {bookingModal && (
+            <BookingModal
+              bookingModal={bookingModal}
+              onClose={() => setBookingModal(null)}
+              onConfirm={(newBooking) => {
+                setBookings(prev => [newBooking, ...prev]);
+                setBookingModal(null);
+                showToast(`${bookingModal.type} booking confirmed! Track in My Cart & Bookings.`);
+              }}
+              formatINR={formatINR}
+            />
+          )}
+
+          {/* 4. User Authentication & Registration Modal */}
+          {authModalOpen && (
+            <AuthModal
+              currentUser={currentUser}
+              setCurrentUser={setCurrentUser}
+              onClose={() => setAuthModalOpen(false)}
+              showToast={showToast}
+              setActivePage={setActivePage}
+            />
+          )}
+
+          {/* 5. MERN Stack Source Code & Documentation Inspector Modal */}
+          {codeDocsOpen && (
+            <div className="fixed inset-0 z-50 bg-deepBrown/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onClick={() => setCodeDocsOpen(false)}>
+              <div className="bg-cream rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-sand" onClick={e => e.stopPropagation()}>
+                <div className="p-5 bg-deepBrown text-cream flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-serif text-xl font-bold">KalaConnect – Complete MERN Stack Architecture & Code</h2>
+                    <p className="text-xs text-sand/80">Modular Folder Structure, 12 MongoDB Mongoose Models, Express REST APIs & Setup Guide</p>
+                  </div>
+                  <button onClick={() => setCodeDocsOpen(false)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20">
+                    <i data-lucide="x" className="w-5 h-5"></i>
+                  </button>
+                </div>
+
+                {/* Tabs */}
+                <div className="bg-beige px-5 py-2.5 border-b border-sand flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'structure', label: '1. Folder Structure' },
+                      { id: 'models', label: '2. 12 MongoDB Models' },
+                      { id: 'backend', label: '3. Express API & JWT Auth' },
+                      { id: 'readme', label: '4. Setup & Viva Guide' }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveDocTab(tab.id)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                          activeDocTab === tab.id ? 'bg-terracotta text-white' : 'bg-cream text-deepBrown border border-sand'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => copyCodeToClipboard(MERN_CODE_DOCS[activeDocTab])}
+                    className="bg-olive text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-oliveLight flex items-center gap-1.5"
+                  >
+                    <i data-lucide="copy" className="w-3.5 h-3.5"></i> Copy Code
+                  </button>
+                </div>
+
+                <div className="p-5 overflow-y-auto bg-[#1E1916] text-[#F4ECE4] font-mono text-xs leading-relaxed flex-grow">
+                  <pre className="whitespace-pre-wrap">{MERN_CODE_DOCS[activeDocTab]}</pre>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Toast Notification */}
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-50 bg-deepBrown text-cream px-5 py-3.5 rounded-2xl shadow-xl border border-terracotta flex items-center gap-3 fade-in">
+              <span className="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+              <span className="text-sm font-medium">{toast.msg}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // SUB-COMPONENT: ARTISAN REGISTRATION & SELLER DASHBOARD
+    // =========================================================================
+    function ArtisanDashboardView({ currentUser, artisans, setArtisans, products, setProducts, orders, formatINR, showToast }) {
+      const myArtisan = artisans.find(a => a.id === (currentUser?.artisanId || 'art_1')) || artisans[0];
+      const myProducts = products.filter(p => p.artisanId === myArtisan.id);
+
+      const [editingId, setEditingId] = useState(null);
+      const [form, setForm] = useState({
+        title: '',
+        category: 'Pottery',
+        price: '',
+        location: myArtisan.location,
+        stock: 10,
+        image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80',
+        description: ''
+      });
+
+      const [profileForm, setProfileForm] = useState({
+        name: myArtisan.name,
+        studio: myArtisan.studio,
+        location: myArtisan.location,
+        specialty: myArtisan.specialty,
+        bio: myArtisan.bio
+      });
+
+      const handleProductSubmit = (e) => {
+        e.preventDefault();
+        if (!form.title || !form.price) return showToast('Please enter product title and INR price', 'error');
+
+        if (editingId) {
+          setProducts(prev => prev.map(p => p.id === editingId ? { ...p, ...form, price: Number(form.price), stock: Number(form.stock) } : p));
+          setEditingId(null);
+          showToast('Handicraft listing updated!');
+        } else {
+          const newProd = {
+            id: 'prod_' + Date.now(),
+            ...form,
+            price: Number(form.price),
+            stock: Number(form.stock),
+            artisanId: myArtisan.id,
+            rating: 5.0,
+            reviewsCount: 1,
+            popularity: 90
+          };
+          setProducts(prev => [newProd, ...prev]);
+          showToast('New handicraft published to Marketplace!');
+        }
+        setForm({
+          title: '',
+          category: 'Pottery',
+          price: '',
+          location: myArtisan.location,
+          stock: 10,
+          image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80',
+          description: ''
+        });
+      };
+
+      const startEdit = (prod) => {
+        setEditingId(prod.id);
+        setForm({
+          title: prod.title,
+          category: prod.category,
+          price: prod.price,
+          location: prod.location,
+          stock: prod.stock,
+          image: prod.image,
+          description: prod.description
+        });
+      };
+
+      const deleteProduct = (id) => {
+        setProducts(prev => prev.filter(p => p.id !== id));
+        showToast('Product removed from marketplace');
+      };
+
+      const saveArtisanProfile = (e) => {
+        e.preventDefault();
+        setArtisans(prev => prev.map(a => a.id === myArtisan.id ? { ...a, ...profileForm } : a));
+        showToast('Artisan profile & story updated!');
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in space-y-10">
+          <div className="bg-deepBrown text-cream rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <img src={myArtisan.avatar} alt={myArtisan.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-ochre" />
+              <div>
+                <span className="text-xs uppercase tracking-widest text-ochre font-bold">Artisan Seller Studio</span>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold">{myArtisan.studio}</h1>
+                <p className="text-xs text-sand/80">Master Artisan: {myArtisan.name} • {myArtisan.location}</p>
+              </div>
+            </div>
+            <div className="flex gap-4 text-center">
+              <div className="bg-white/10 px-4 py-2.5 rounded-2xl">
+                <span className="block text-xl font-bold text-ochre">{myProducts.length}</span>
+                <span className="text-[11px] text-sand">Active Crafts</span>
+              </div>
+              <div className="bg-white/10 px-4 py-2.5 rounded-2xl">
+                <span className="block text-xl font-bold text-ochre">{orders.length}</span>
+                <span className="text-[11px] text-sand">Customer Orders</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-8">
+            {/* Left: Add / Edit Handicraft Form */}
+            <div className="lg:col-span-5 space-y-6">
+              <form onSubmit={handleProductSubmit} className="bg-cream p-6 rounded-3xl border border-sand shadow-sm space-y-4">
+                <h2 className="font-serif text-xl font-bold text-deepBrown">
+                  {editingId ? 'Edit Handicraft Listing' : 'Add New Handicraft Product'}
+                </h2>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Product Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={e => setForm({ ...form, title: e.target.value })}
+                    placeholder="e.g., Hand-painted Jaipur Terracotta Pitcher"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Category</label>
+                    <select
+                      value={form.category}
+                      onChange={e => setForm({ ...form, category: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl bg-beige border border-sand text-sm"
+                    >
+                      {['Pottery', 'Textiles', 'Paintings', 'Jewellery', 'Woodcraft', 'Traditional Decorations'].map(c => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Price (INR ₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      min="50"
+                      value={form.price}
+                      onChange={e => setForm({ ...form, price: e.target.value })}
+                      placeholder="1500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Craft Origin City</label>
+                    <input
+                      type="text"
+                      value={form.location}
+                      onChange={e => setForm({ ...form, location: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Available Stock</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={form.stock}
+                      onChange={e => setForm({ ...form, stock: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Product Photograph URL (or Sample Preset)</label>
+                  <input
+                    type="text"
+                    value={form.image}
+                    onChange={e => setForm({ ...form, image: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl bg-beige border border-sand text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Craftsmanship Description *</label>
+                  <textarea
+                    rows="3"
+                    required
+                    value={form.description}
+                    onChange={e => setForm({ ...form, description: e.target.value })}
+                    placeholder="Describe raw materials, traditional technique, dimensions..."
+                    className="w-full px-3.5 py-2 rounded-xl bg-beige border border-sand text-sm"
+                  ></textarea>
+                </div>
+                <div className="flex gap-2">
+                  <button type="submit" className="flex-grow bg-terracotta hover:bg-terracottaDark text-white py-3 rounded-xl font-semibold text-sm">
+                    {editingId ? 'Update Product' : 'Publish Handicraft'}
+                  </button>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="px-4 py-3 rounded-xl border border-sand text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              {/* Artisan Profile Editor */}
+              <form onSubmit={saveArtisanProfile} className="bg-cream p-6 rounded-3xl border border-sand shadow-sm space-y-3">
+                <h3 className="font-serif text-lg font-bold text-deepBrown">Update Artisan Profile & Story</h3>
+                <input
+                  type="text"
+                  value={profileForm.studio}
+                  onChange={e => setProfileForm({ ...profileForm, studio: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-beige border border-sand text-sm"
+                  placeholder="Studio Name"
+                />
+                <input
+                  type="text"
+                  value={profileForm.location}
+                  onChange={e => setProfileForm({ ...profileForm, location: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-beige border border-sand text-sm"
+                  placeholder="Location"
+                />
+                <textarea
+                  rows="3"
+                  value={profileForm.bio}
+                  onChange={e => setProfileForm({ ...profileForm, bio: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-beige border border-sand text-xs"
+                ></textarea>
+                <button type="submit" className="w-full bg-olive text-white py-2.5 rounded-xl text-xs font-semibold">
+                  Save Artisan Story
+                </button>
+              </form>
+            </div>
+
+            {/* Right: Manage Listings & Customer Orders */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold text-deepBrown mb-4">Your Listed Handicrafts ({myProducts.length})</h2>
+                <div className="space-y-3">
+                  {myProducts.map(prod => (
+                    <div key={prod.id} className="p-3.5 rounded-2xl bg-beige border border-sand flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <img src={prod.image} alt={prod.title} className="w-14 h-14 rounded-xl object-cover" />
+                        <div>
+                          <h4 className="font-bold text-sm text-deepBrown">{prod.title}</h4>
+                          <p className="text-xs text-olive">{prod.category} • Stock: {prod.stock}</p>
+                          <p className="text-xs font-bold text-terracotta">{formatINR(prod.price)}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={() => startEdit(prod)} className="px-3 py-1.5 rounded-lg bg-cream border border-sand text-xs font-semibold hover:bg-sand">
+                          Edit
+                        </button>
+                        <button onClick={() => deleteProduct(prod.id)} className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100">
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold text-deepBrown mb-4">Recent Customer Orders</h2>
+                <div className="space-y-3">
+                  {orders.map(ord => (
+                    <div key={ord.id} className="p-4 rounded-2xl bg-beige border border-sand flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-bold text-terracotta">{ord.id}</span>
+                        <p className="text-sm font-semibold">{ord.items.map(i => `${i.title} (x${i.quantity})`).join(', ')}</p>
+                        <p className="text-xs text-deepBrown/70">Ship to: {ord.address}</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-bold text-sm block">{formatINR(ord.total)}</span>
+                        <span className="inline-block text-[11px] bg-olive/15 text-olive font-bold px-2.5 py-0.5 rounded-full">
+                          {ord.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // SUB-COMPONENT: BOOKING MODAL (HOMESTAYS, GUIDES, EXPERIENCES)
+    // =========================================================================
+    function BookingModal({ bookingModal, onClose, onConfirm, formatINR }) {
+      const { type, item } = bookingModal;
+      const [checkIn, setCheckIn] = useState('2026-12-15');
+      const [checkOut, setCheckOut] = useState('2026-12-18');
+      const [guests, setGuests] = useState(2);
+      const [notes, setNotes] = useState('');
+
+      const unitPrice = item.pricePerNight || item.pricePerDay || item.price || 1500;
+      const nights = useMemo(() => {
+        if (type !== 'Homestay') return 1;
+        const d1 = new Date(checkIn);
+        const d2 = new Date(checkOut);
+        const diff = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        return diff > 0 ? diff : 1;
+      }, [checkIn, checkOut, type]);
+
+      const totalPrice = type === 'Homestay' ? unitPrice * nights : unitPrice * (type === 'Experience' ? guests : 1);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        onConfirm({
+          id: 'BKG-' + Math.floor(1000 + Math.random() * 9000),
+          type,
+          itemName: item.name || item.title,
+          location: item.location,
+          checkIn,
+          checkOut: type === 'Homestay' ? checkOut : checkIn,
+          guests,
+          total: totalPrice,
+          status: 'Confirmed'
+        });
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-deepBrown/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <form onSubmit={handleSubmit} className="bg-cream rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-sand space-y-4" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-xs font-bold uppercase text-terracotta">Reserve {type}</span>
+                <h3 className="font-serif text-xl font-bold text-deepBrown">{item.name || item.title}</h3>
+                <p className="text-xs text-olive">{item.location}</p>
+              </div>
+              <button type="button" onClick={onClose} className="p-1.5 rounded-full hover:bg-beige">
+                <i data-lucide="x" className="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">{type === 'Homestay' ? 'Check-In Date' : 'Preferred Date'}</label>
+                <input type="date" required value={checkIn} onChange={e => setCheckIn(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-beige border border-sand text-xs" />
+              </div>
+              {type === 'Homestay' ? (
+                <div>
+                  <label className="block text-xs font-bold mb-1">Check-Out Date</label>
+                  <input type="date" required value={checkOut} onChange={e => setCheckOut(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-beige border border-sand text-xs" />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold mb-1">Number of Guests</label>
+                  <input type="number" min="1" max="15" value={guests} onChange={e => setGuests(Number(e.target.value))} className="w-full px-3 py-2 rounded-xl bg-beige border border-sand text-xs" />
+                </div>
+              )}
+            </div>
+
+            {type === 'Homestay' && (
+              <div>
+                <label className="block text-xs font-bold mb-1">Guests</label>
+                <input type="number" min="1" max="8" value={guests} onChange={e => setGuests(Number(e.target.value))} className="w-full px-3 py-2 rounded-xl bg-beige border border-sand text-xs" />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold mb-1">Special Requests / Language Preference</label>
+              <input
+                type="text"
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                placeholder="e.g., Vegetarian meals, morning pottery session..."
+                className="w-full px-3 py-2 rounded-xl bg-beige border border-sand text-xs"
+              />
+            </div>
+
+            <div className="bg-beige p-3.5 rounded-2xl border border-sand flex items-center justify-between">
+              <span className="text-xs font-semibold text-deepBrown/80">
+                {type === 'Homestay' ? `${formatINR(unitPrice)} × ${nights} night(s)` : `${formatINR(unitPrice)} (${guests} guest${guests > 1 ? 's' : ''})`}
+              </span>
+              <span className="text-lg font-bold text-terracotta">{formatINR(totalPrice)}</span>
+            </div>
+
+            <button type="submit" className="w-full bg-terracotta hover:bg-terracottaDark text-white py-3 rounded-xl font-semibold text-sm transition">
+              Confirm Demo Booking
+            </button>
+          </form>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // SUB-COMPONENT: SHOPPING CART, WISHLIST, ORDERS & BOOKINGS
+    // =========================================================================
+    function CartAndBookingsView({ cart, products, wishlist, orders, setOrders, setCart, bookings, updateCartQty, toggleWishlist, addToCart, cartTotal, formatINR, showToast, currentUser }) {
+      const [address, setAddress] = useState('24 Heritage Enclave, Civil Lines, Jaipur, Rajasthan - 302006');
+      const [paymentMethod, setPaymentMethod] = useState('Demo UPI (GPay / PhonePe)');
+
+      const handleCheckout = (e) => {
+        e.preventDefault();
+        if (cart.length === 0) return;
+        const orderItems = cart.map(item => {
+          const p = products.find(prod => prod.id === item.productId);
+          return { title: p.title, price: p.price, quantity: item.quantity };
+        });
+        const newOrder = {
+          id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+          date: new Date().toISOString().split('T')[0],
+          items: orderItems,
+          total: cartTotal,
+          status: 'Processing',
+          address
+        };
+        setOrders(prev => [newOrder, ...prev]);
+        setCart([]);
+        showToast('Order placed successfully via Demo Checkout!');
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in space-y-10">
+          <h1 className="font-serif text-3xl font-bold text-deepBrown">Shopping Cart, Orders & Travel Bookings</h1>
+
+          <div className="grid lg:grid-cols-12 gap-8">
+            {/* Cart & Checkout */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold mb-4">Your Handicraft Cart ({cart.length})</h2>
+                {cart.length === 0 ? (
+                  <p className="text-sm text-deepBrown/70 py-6 text-center">Your cart is empty. Explore authentic crafts in the Marketplace!</p>
+                ) : (
+                  <div className="space-y-4">
+                    {cart.map(item => {
+                      const prod = products.find(p => p.id === item.productId);
+                      if (!prod) return null;
+                      return (
+                        <div key={item.productId} className="flex items-center justify-between gap-4 p-3 rounded-2xl bg-beige border border-sand">
+                          <div className="flex items-center gap-3">
+                            <img src={prod.image} alt={prod.title} className="w-16 h-16 rounded-xl object-cover" />
+                            <div>
+                              <h4 className="font-bold text-sm">{prod.title}</h4>
+                              <p className="text-xs text-olive">{prod.location}</p>
+                              <p className="text-xs font-bold text-terracotta mt-0.5">{formatINR(prod.price)}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => updateCartQty(prod.id, -1)} className="w-7 h-7 rounded-lg bg-cream border border-sand font-bold">-</button>
+                            <span className="text-sm font-bold w-6 text-center">{item.quantity}</span>
+                            <button onClick={() => updateCartQty(prod.id, 1)} className="w-7 h-7 rounded-lg bg-cream border border-sand font-bold">+</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    <form onSubmit={handleCheckout} className="pt-4 border-t border-sand space-y-3">
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Delivery Address</label>
+                        <input
+                          type="text"
+                          required
+                          value={address}
+                          onChange={e => setAddress(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Demo Payment Method</label>
+                        <select
+                          value={paymentMethod}
+                          onChange={e => setPaymentMethod(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-xs"
+                        >
+                          <option>Demo UPI (GPay / PhonePe)</option>
+                          <option>Demo Credit / Debit Card</option>
+                          <option>Cash on Delivery (COD)</option>
+                        </select>
+                      </div>
+                      <div className="flex items-center justify-between pt-2">
+                        <span className="text-sm font-semibold">Total Payable (Incl. Fair-Trade Packaging):</span>
+                        <span className="text-2xl font-bold text-terracotta">{formatINR(cartTotal)}</span>
+                      </div>
+                      <button type="submit" className="w-full bg-terracotta hover:bg-terracottaDark text-white py-3.5 rounded-xl font-semibold text-sm transition">
+                        Place Order (Demo Checkout)
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </div>
+
+              {/* Saved Wishlist */}
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold mb-4">Saved Wishlist ({wishlist.length})</h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {wishlist.map(id => {
+                    const p = products.find(item => item.id === id);
+                    if (!p) return null;
+                    return (
+                      <div key={id} className="p-3 rounded-2xl bg-beige border border-sand flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img src={p.image} alt={p.title} className="w-12 h-12 rounded-lg object-cover" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold truncate">{p.title}</p>
+                            <p className="text-xs text-terracotta font-bold">{formatINR(p.price)}</p>
+                          </div>
+                        </div>
+                        <button onClick={() => addToCart(p.id)} className="px-2.5 py-1.5 rounded-lg bg-terracotta text-white text-[11px] font-semibold shrink-0">
+                          Move to Cart
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Order History & Travel Bookings */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold mb-4">Order History ({orders.length})</h2>
+                <div className="space-y-3">
+                  {orders.map(ord => (
+                    <div key={ord.id} className="p-4 rounded-2xl bg-beige border border-sand space-y-1.5">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold text-terracotta">{ord.id} • {ord.date}</span>
+                        <span className="text-[11px] bg-olive text-white px-2.5 py-0.5 rounded-full font-semibold">{ord.status}</span>
+                      </div>
+                      <p className="text-xs font-semibold">{ord.items.map(i => `${i.title} ×${i.quantity}`).join(', ')}</p>
+                      <p className="text-xs font-bold text-deepBrown">Total: {formatINR(ord.total)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm">
+                <h2 className="font-serif text-xl font-bold mb-4">Tourism & Stay Bookings ({bookings.length})</h2>
+                <div className="space-y-3">
+                  {bookings.map(bkg => (
+                    <div key={bkg.id} className="p-4 rounded-2xl bg-beige border border-sand space-y-1">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold text-olive">{bkg.type} • {bkg.id}</span>
+                        <span className="text-[11px] bg-terracotta/15 text-terracotta px-2.5 py-0.5 rounded-full font-bold">{bkg.status}</span>
+                      </div>
+                      <p className="text-sm font-bold text-deepBrown">{bkg.itemName}</p>
+                      <p className="text-xs text-deepBrown/70">Date: {bkg.checkIn} {bkg.checkOut !== bkg.checkIn ? `to ${bkg.checkOut}` : ''} • Guests: {bkg.guests}</p>
+                      <p className="text-xs font-bold text-terracotta">Amount: {formatINR(bkg.total)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // SUB-COMPONENT: AUTHENTICATION MODAL (LOGIN, REGISTER, FORGOT PASSWORD)
+    // =========================================================================
+    function AuthModal({ currentUser, setCurrentUser, onClose, showToast, setActivePage }) {
+      const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+      const [name, setName] = useState('');
+      const [email, setEmail] = useState('aarav@kalaconnect.in');
+      const [password, setPassword] = useState('••••••••');
+      const [role, setRole] = useState('customer');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (mode === 'forgot') {
+          showToast(`Password reset link sent to ${email}`);
+          setMode('login');
+          return;
+        }
+        const userObj = {
+          id: 'usr_' + Date.now(),
+          name: name || (role === 'admin' ? 'Dr. Kavita Rao' : role === 'artisan' ? 'Rameshwar Prajapati' : 'Aarav Kulkarni'),
+          email,
+          role,
+          artisanId: 'art_1'
+        };
+        setCurrentUser(userObj);
+        showToast(`Welcome to KalaConnect, ${userObj.name} (${role.toUpperCase()})!`);
+        if (role === 'artisan') setActivePage('artisan-dashboard');
+        if (role === 'admin') setActivePage('admin-dashboard');
+        onClose();
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-deepBrown/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+          <div className="bg-cream rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-sand space-y-5" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center">
+              <h2 className="font-serif text-2xl font-bold text-deepBrown">
+                {mode === 'login' ? 'Sign In to KalaConnect' : mode === 'register' ? 'Create Account' : 'Reset Password'}
+              </h2>
+              <button onClick={onClose} className="p-1.5 rounded-full hover:bg-beige">
+                <i data-lucide="x" className="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              {mode === 'register' && (
+                <div>
+                  <label className="block text-xs font-bold mb-1">Full Name</label>
+                  <input type="text" required value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm" />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-bold mb-1">Email Address</label>
+                <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm" />
+              </div>
+              {mode !== 'forgot' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Password</label>
+                    <input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold mb-1">Account Role (RBAC)</label>
+                    <select value={role} onChange={e => setRole(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-beige border border-sand text-sm">
+                      <option value="customer">Customer / Traveler</option>
+                      <option value="artisan">Local Artisan Seller</option>
+                      <option value="admin">Platform Administrator</option>
+                    </select>
+                  </div>
+                </>
+              )}
+              <button type="submit" className="w-full bg-terracotta hover:bg-terracottaDark text-white py-3 rounded-xl font-semibold text-sm transition">
+                {mode === 'login' ? 'Login Securely' : mode === 'register' ? 'Register Account' : 'Send Reset Link'}
+              </button>
+            </form>
+
+            <div className="flex justify-between text-xs text-deepBrown/75 pt-2 border-t border-sand">
+              {mode === 'login' ? (
+                <>
+                  <button onClick={() => setMode('register')} className="text-terracotta font-semibold hover:underline">New user? Register</button>
+                  <button onClick={() => setMode('forgot')} className="hover:underline">Forgot Password?</button>
+                </>
+              ) : (
+                <button onClick={() => setMode('login')} className="text-terracotta font-semibold hover:underline">Back to Login</button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // SUB-COMPONENT: ADMIN CONTROL PANEL
+    // =========================================================================
+    function AdminDashboardView({ artisans, setArtisans, products, setProducts, orders, bookings, reviews, setReviews, formatINR, showToast, resetDemoData }) {
+      const totalRevenue = orders.reduce((s, o) => s + o.total, 0) + bookings.reduce((s, b) => s + b.total, 0);
+
+      const toggleArtisanApproval = (id) => {
+        setArtisans(prev => prev.map(a => a.id === id ? { ...a, approved: !a.approved } : a));
+        showToast('Updated artisan verification status');
+      };
+
+      const deleteReview = (id) => {
+        setReviews(prev => prev.filter(r => r.id !== id));
+        showToast('Review moderated & removed');
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-terracotta">Governance & Analytics</span>
+              <h1 className="font-serif text-3xl font-bold text-deepBrown">Admin Control Dashboard</h1>
+            </div>
+            <button onClick={resetDemoData} className="bg-beige border border-sand hover:bg-sand px-4 py-2 rounded-xl text-xs font-semibold">
+              Reset Demo Database
+            </button>
+          </div>
+
+          {/* KPI Statistics */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: 'Total Platform GMV', value: formatINR(totalRevenue), color: 'text-terracotta' },
+              { label: 'Registered Artisans', value: artisans.length, color: 'text-olive' },
+              { label: 'Active Handicrafts', value: products.length, color: 'text-deepBrown' },
+              { label: 'Orders & Bookings', value: orders.length + bookings.length, color: 'text-ochre' }
+            ].map(stat => (
+              <div key={stat.label} className="bg-cream p-5 rounded-2xl border border-sand shadow-sm">
+                <span className="text-xs text-deepBrown/70 font-medium">{stat.label}</span>
+                <p className={`font-serif text-2xl sm:text-3xl font-bold mt-1 ${stat.color}`}>{stat.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Artisan Verification Queue */}
+            <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm space-y-4">
+              <h2 className="font-serif text-xl font-bold text-deepBrown">Manage Artisans & Verification</h2>
+              <div className="space-y-3">
+                {artisans.map(art => (
+                  <div key={art.id} className="p-3.5 rounded-2xl bg-beige border border-sand flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img src={art.avatar} alt={art.name} className="w-11 h-11 rounded-full object-cover" />
+                      <div>
+                        <p className="text-sm font-bold">{art.name} <span className="text-xs font-normal text-deepBrown/70">({art.specialty})</span></p>
+                        <p className="text-xs text-deepBrown/70">{art.studio} • {art.location}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => toggleArtisanApproval(art.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                        art.approved ? 'bg-olive/15 text-olive' : 'bg-terracotta text-white'
+                      }`}
+                    >
+                      {art.approved ? '✓ Approved' : 'Approve Now'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Customer Reviews Moderation */}
+            <div className="bg-cream p-6 rounded-3xl border border-sand shadow-sm space-y-4">
+              <h2 className="font-serif text-xl font-bold text-deepBrown">Moderate Customer Reviews</h2>
+              <div className="space-y-3">
+                {reviews.map(rev => (
+                  <div key={rev.id} className="p-3.5 rounded-2xl bg-beige border border-sand flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold">{rev.userName} • <span className="text-ochre">{'★'.repeat(rev.rating)}</span></p>
+                      <p className="text-xs text-deepBrown/80 mt-1">{rev.comment}</p>
+                    </div>
+                    <button onClick={() => deleteReview(rev.id)} className="text-xs text-red-600 font-semibold hover:underline shrink-0">
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
